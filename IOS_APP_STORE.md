@@ -39,6 +39,6 @@ npm run typecheck && npm test && npm run lint && npm run build
 4. **Subscriptions** → group "Invoice Jot Pro" → create both products exactly as in `app-store/METADATA.md` (no introductory offer), add localization + review screenshot, submit with the first build.
 5. **Xcode Cloud** → Product › Xcode Cloud › Create Workflow on the `App` scheme, branch `main` (after merge) or this branch for TestFlight; `ios/App/ci_scripts/ci_post_clone.sh` installs Node, builds `mobile/` and runs `cap sync`. Set the signing team (Automatic).
 6. **App Privacy** → "Data Not Collected".
-7. **Domain** → point `invoicejot.com` at the Vercel project (A `76.76.21.21` / CNAME `cname.vercel-dns.com`), set `NEXT_PUBLIC_SITE_URL=https://invoicejot.com`, create the `support@invoicejot.com` mailbox/forward.
+7. **Domain** → point `invoicejot.com` at the Vercel project (A `76.76.21.21` / CNAME `cname.vercel-dns.com`), set `NEXT_PUBLIC_SITE_URL=https://invoicejot.com`, `support@invoicejot.com` and `hello@invoicejot.com` forward to Cole's Gmail through free ForwardEmail (MX + TXT records added in Vercel DNS on Nov 28, 2026; same setup as allinonebio.com). Send a test message to support@invoicejot.com before submitting the app.
 8. After the app has an App Store ID → set `NEXT_PUBLIC_APP_STORE_ID` in Vercel to switch on the Smart App Banner and App Store links.
 9. Screenshots: 6.9" + 6.5" sets with the captions in METADATA.md.

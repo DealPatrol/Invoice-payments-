@@ -5,7 +5,7 @@ export function SiteHeader() {
   return (
     <header className="top">
       <div className="wrap">
-        <Link className="logo" href="/">Invoice <span>Laboratory</span></Link>
+        <Link className="logo" href="/">Invoice <span>Jot</span></Link>
         <nav className="links" aria-label="Site">
           <Link href="/#how">How it works</Link>
           <Link href="/#features">Features</Link>
@@ -22,7 +22,7 @@ export function SiteFooter() {
   return (
     <footer>
       <div className="wrap">
-        © {new Date().getFullYear()} Invoice Laboratory · Estimates are drafts you review before sending; nothing here is legal or tax advice. ·{' '}
+        © {new Date().getFullYear()} Invoice Jot · Estimates are drafts you review before sending; nothing here is legal or tax advice. ·{' '}
         <span className="web-only"><Link href="/pricing">Pricing</Link> · </span><Link href="/privacy">Privacy</Link> · <Link href="/terms">Terms</Link> · <Link href="/login">Sign in</Link>
       </div>
     </footer>

@@ -1,6 +1,6 @@
 {
-  "name": "Invoice Laboratory",
-  "short_name": "Invoice Lab",
+  "name": "Invoice Jot",
+  "short_name": "Invoice Jot",
   "description": "Photo estimates priced from your own book, one-tap invoices.",
   "start_url": "/",
   "scope": "/",

@@ -28,9 +28,9 @@ export function stripePriceId(plan: Plan): string | undefined {
   return process.env[PRICING[plan].priceEnv];
 }
 
-/* ---------- Invoice Laboratory plans (marketing + checkout) ---------- */
+/* ---------- Invoice Jot plans (marketing + checkout) ---------- */
 
-export const PRODUCT_NAME = 'Invoice Laboratory';
+export const PRODUCT_NAME = 'Invoice Jot';
 
 /** Live Stripe Payment Links (public URLs, not secrets). Override per environment if needed. */
 export const PLAN_LINKS = {
@@ -87,7 +87,7 @@ export const LAB_PLANS: LabPlan[] = [
     features: ['Unlimited photo estimates (fair use)', 'Good / Better / Best options', 'Change orders', 'All 8 invoice layouts, priority help'],
     cta: 'Try Pro free for 14 days',
     featured: true,
-    note: 'Card required to start. You won\'t be charged until day 15.',
+    note: 'No card needed to start. Add one before day 15 to keep Pro, or you simply drop to Free.',
   },
 ];
 

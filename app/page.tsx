@@ -5,7 +5,7 @@ import { PricingCards } from '@/components/marketing/PricingCards';
 import { foundingPilotLink } from '@/lib/config';
 
 export const metadata: Metadata = {
-  title: 'Invoice Laboratory | Photo estimates priced from your own book',
+  title: 'Invoice Jot | Photo estimates priced from your own book',
   description:
     'Snap the job, talk or type what it needs, and send an itemized estimate priced from your own price book. One tap to invoice. Built in Gadsden for Alabama trades.',
 };
@@ -29,12 +29,12 @@ export default function HomePage() {
           <div>
             <div className="eyebrow">For HVAC, plumbing, electrical, handyman &amp; landscaping pros</div>
             <h1>Snap it. Say it. Send it, priced from <em>your</em> book.</h1>
-            <p className="lead">Invoice Laboratory turns job photos and a few notes into an itemized estimate built on your own prices. Your client approves it on their phone, and it becomes an invoice in one tap.</p>
+            <p className="lead">Invoice Jot turns job photos and a few notes into an itemized estimate built on your own prices. Your client approves it on their phone, and it becomes an invoice in one tap.</p>
             <div className="cta-row">
               <Link className="btn" href="/login?signup=1">Start free: 3 photo estimates a month</Link>
               <Link className="btn ghost" href="/pricing">See plans</Link>
             </div>
-            <p className="fine">Try Pro free for 14 days. Card required, no charge until day 15. Cancel anytime.</p>
+            <p className="fine">Try Pro free for 14 days. No card needed. Cancel anytime.</p>
           </div>
           <div className="card" aria-label="Example estimate">
             <div className="est-head"><b>Estimate EST-0142</b><span className="muted">Condenser fan motor</span></div>
@@ -43,7 +43,7 @@ export default function HomePage() {
             <div className="line"><span>Run capacitor 5 µF <span className="badge b-book">YOUR BOOK</span></span><span>1 ea</span></div>
             <div className="line"><span>Labor <span className="badge b-def">YOUR RATE</span></span><span>1.5 hr</span></div>
             <div className="line"><span>Fan blade (if bent) <span className="badge b-need">NEEDS YOUR PRICE</span></span><span>1 ea</span></div>
-            <p className="fine" style={{ marginTop: 14 }}>Sample layout only, not a real customer. Invoice Laboratory fills in the lines and quantities; prices come from your price book and settings. Anything it can&apos;t match is flagged for you, never guessed.</p>
+            <p className="fine" style={{ marginTop: 14 }}>Sample layout only, not a real customer. Invoice Jot fills in the lines and quantities; prices come from your price book and settings. Anything it can&apos;t match is flagged for you, never guessed.</p>
           </div>
         </div>
 
@@ -107,7 +107,7 @@ export default function HomePage() {
           <div className="eyebrow">Pricing</div>
           <h2>Fair, flat, and cheaper than the big names.</h2>
           <PricingCards />
-          <p className="fine" style={{ marginTop: 18 }}>Invoice Laboratory takes no cut of your payments. Your payment provider&apos;s standard processing fees apply.</p>
+          <p className="fine" style={{ marginTop: 18 }}>Invoice Jot takes no cut of your payments. Your payment provider&apos;s standard processing fees apply.</p>
         </section>
 
         <section id="faq">
@@ -117,8 +117,8 @@ export default function HomePage() {
           <details><summary>How accurate is it?</summary><p>As accurate as your price book, plus a draft you always review before sending. We&apos;ll only publish accuracy numbers once we&apos;ve measured them on real jobs.</p></details>
           <details><summary>Which trades does it work for?</summary><p>Service-call and small-job work: HVAC, plumbing, electrical, handyman, landscaping, fencing, painting and small roofing repairs.</p></details>
           <details><summary>How do I get paid?</summary><p>Add your own payment link (Stripe, Square, PayPal and so on) in settings. It shows as a Pay button on your invoices, and the money goes to you, not to us. Built-in card payouts are on the roadmap.</p></details>
-          <details><summary>Is there an iPhone app?</summary><p>Invoice Laboratory runs in your phone&apos;s browser today and can be added to your home screen. A native iOS app is next.</p></details>
-          <details><summary>What happens after the Pro trial?</summary><p>Your card is charged on day 15 unless you cancel before then. You can cancel anytime. You&apos;re never locked out of your own estimates and invoices.</p></details>
+          <details><summary>Is there an iPhone app?</summary><p>Invoice Jot runs in your phone&apos;s browser today and can be added to your home screen. A native iOS app is next.</p></details>
+          <details><summary>What happens after the Pro trial?</summary><p>No card is needed to start. If you add a card during the trial, it is charged on day 15 unless you cancel. If you don&apos;t, Pro ends on day 15 and you drop to Free. You can cancel anytime. You&apos;re never locked out of your own estimates and invoices.</p></details>
           <details><summary>Can I cancel?</summary><p>Yes, anytime. Your plan stays active until the end of the period you paid for.</p></details>
         </section>
 

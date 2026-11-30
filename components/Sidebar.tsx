@@ -45,14 +45,14 @@ export function Sidebar() {
   const native = useIsNativeIos();
   // App Store build: plans are bought through StoreKit, never the web pricing / Stripe pages.
   const groups = native
-    ? NAV_GROUPS.map((g) => ({ ...g, items: g.items.map((i) => (i.href === '/pricing' ? { ...i, href: '/ios/upgrade', label: 'Invoice Lab Pro' } : i)) }))
+    ? NAV_GROUPS.map((g) => ({ ...g, items: g.items.map((i) => (i.href === '/pricing' ? { ...i, href: '/ios/upgrade', label: 'Invoice Jot Pro' } : i)) }))
     : NAV_GROUPS;
   return (
     <aside className="fixed left-0 top-0 z-40 flex h-screen w-64 flex-col bg-[var(--sidebar)] text-[var(--sidebar-text)]">
       <div className="px-5 pb-4 pt-6">
         <Link href="/dashboard" className="flex items-center gap-2.5">
           <span className="grid h-8 w-8 place-items-center rounded-lg bg-[#8c4a22] text-[#fff8ef] shadow-lg shadow-black/30"><Receipt size={17} /></span>
-          <span className="font-serif text-[17px] font-bold tracking-tight text-white">Invoice <span className="text-[#d08a5c]">Laboratory</span></span>
+          <span className="font-serif text-[17px] font-bold tracking-tight text-white">Invoice <span className="text-[#d08a5c]">Jot</span></span>
         </Link>
       </div>
       <div className="px-4 pb-2">

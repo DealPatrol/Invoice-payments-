@@ -4,8 +4,8 @@ import { SiteShell } from '@/components/marketing/SiteChrome';
 import { LEGAL_UPDATED, supportEmail } from '@/lib/legal';
 
 export const metadata: Metadata = {
-  title: 'Privacy Policy | Invoice Laboratory',
-  description: 'What Invoice Laboratory collects, why, who processes it, and how to delete it.',
+  title: 'Privacy Policy | Invoice Jot',
+  description: 'What Invoice Jot collects, why, who processes it, and how to delete it.',
 };
 
 export default function PrivacyPage() {
@@ -15,7 +15,7 @@ export default function PrivacyPage() {
       <main className="wrap" style={{ maxWidth: 760, padding: '48px 24px 72px' }}>
         <div className="eyebrow">Legal</div>
         <h1 style={{ fontSize: 40, margin: '8px 0 6px' }}>Privacy Policy</h1>
-        <p className="fine">Last updated {LEGAL_UPDATED}. Applies to invoice-payments-two.vercel.app and the Invoice Lab iPhone app.</p>
+        <p className="fine">Last updated {LEGAL_UPDATED}. Applies to invoice-payments-two.vercel.app and the Invoice Jot iPhone app.</p>
 
         <h2 style={{ fontSize: 24, marginTop: 32 }}>What we collect</h2>
         <ul>
@@ -24,7 +24,7 @@ export default function PrivacyPage() {
           <li><b>Job-site photos</b> you choose to upload for photo estimates.</li>
           <li><b>Subscription status:</b> your plan, and Stripe or App Store transaction identifiers. We never see or store full card numbers.</li>
         </ul>
-        <p>We use this data only to run Invoice Laboratory for you. We do not sell it, show ads, or track you across other apps and websites.</p>
+        <p>We use this data only to run Invoice Jot for you. We do not sell it, show ads, or track you across other apps and websites.</p>
 
         <h2 style={{ fontSize: 24, marginTop: 32 }}>Service providers</h2>
         <ul>
@@ -37,7 +37,7 @@ export default function PrivacyPage() {
 
         <h2 style={{ fontSize: 24, marginTop: 32 }}>On your iPhone</h2>
         <p>The iPhone app keeps a copy of your recent clients and invoices, and any offline drafts, on the device so they work without a connection.
-          Face ID or passcode checks are performed by iOS; Invoice Laboratory never receives biometric data. Reminder notifications are scheduled locally and never include amounts.</p>
+          Face ID or passcode checks are performed by iOS; Invoice Jot never receives biometric data. Reminder notifications are scheduled locally and never include amounts.</p>
 
         <h2 style={{ fontSize: 24, marginTop: 32 }}>Your clients</h2>
         <p>Clients who open an invoice, estimate or portal link you send see only the documents you shared with them. You are responsible for having a basis to store your clients&apos; contact details.</p>

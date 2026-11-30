@@ -70,8 +70,8 @@ describe('web app manifest', () => {
   const manifest = JSON.parse(readFileSync(resolve('public/manifest.webmanifest'), 'utf8'));
 
   it('is installable with brand colors and 192/512 maskable icons', () => {
-    expect(manifest.name).toBe('Invoice Laboratory');
-    expect(manifest.short_name).toBe('Invoice Lab');
+    expect(manifest.name).toBe('Invoice Jot');
+    expect(manifest.short_name).toBe('Invoice Jot');
     expect(manifest.start_url).toBe('/');
     expect(manifest.scope).toBe('/');
     expect(manifest.display).toBe('standalone');

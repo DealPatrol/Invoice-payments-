@@ -13,19 +13,19 @@ const fraunces = Fraunces({ subsets: ["latin"], display: "swap", variable: "--fo
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXTAUTH_URL || "https://invoice-payments-two.vercel.app"),
-  title: "Invoice Laboratory",
+  title: "Invoice Jot",
   description: "Photo estimates priced from your own price book, one-tap invoices, and client approval links for contractors.",
-  applicationName: "Invoice Laboratory",
+  applicationName: "Invoice Jot",
   manifest: "/manifest.webmanifest",
   appleWebApp: {
     capable: true,
-    title: "Invoice Lab",
+    title: "Invoice Jot",
     statusBarStyle: "default",
   },
   icons: {
     apple: [{ url: "/apple-touch-icon.png", sizes: "180x180", type: "image/png" }],
   },
-  openGraph: { title: "Invoice Laboratory", description: "Snap it. Say it. Send it, priced from your book.", type: "website" },
+  openGraph: { title: "Invoice Jot", description: "Snap it. Say it. Send it, priced from your book.", type: "website" },
 };
 
 export const viewport: Viewport = {

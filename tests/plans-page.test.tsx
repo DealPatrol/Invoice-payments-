@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { renderToStaticMarkup } from 'react-dom/server';
 import PlansPage from '../app/plans/page';
+import { isAppChromePath } from '../lib/pwa';
 import sitemap from '../app/sitemap';
 import { PRICING } from '../lib/seo/site';
 import { FALLBACK_PRICES, PRO_MONTHLY_ID, PRO_WEEKLY_ID, PRO_YEARLY_ID } from '../mobile/src/lib/config';
@@ -38,5 +39,10 @@ describe('/plans pricing page', () => {
   it('is in the sitemap and linked from the legacy web pricing page', () => {
     expect(sitemap().some((e) => e.url.endsWith('/plans'))).toBe(true);
     expect(readFileSync('app/pricing/page.tsx', 'utf8')).toContain('href="/plans"');
+  });
+
+  it('renders as a public marketing page, without the signed-in app sidebar', () => {
+    expect(readFileSync('components/AppShell.tsx', 'utf8')).toContain("'/plans'");
+    expect(isAppChromePath('/plans')).toBe(false);
   });
 });

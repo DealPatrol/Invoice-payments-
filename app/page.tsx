@@ -151,6 +151,9 @@ export default function HomePage() {
               </ul>
             </div>
           </div>
+          <p className="fine" style={{ marginTop: 14 }}>
+            No free trial and no account. <Link href="/plans">Full pricing: free vs Pro, yearly cost and FAQ →</Link>
+          </p>
         </section>
 
         <section>

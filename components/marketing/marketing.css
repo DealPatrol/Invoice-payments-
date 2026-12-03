@@ -59,4 +59,14 @@
 .il-site .panel{max-width:640px;margin:64px auto;padding:0 24px}
 .il-site ol.steps{padding-left:22px}
 .il-site ol.steps li{margin:10px 0}
-@media (max-width:860px){.il-site .hero{grid-template-columns:1fr;padding-top:40px}.il-site .hero h1{font-size:40px}.il-site .grid3,.il-site .grid2{grid-template-columns:1fr}.il-site nav.links a:not(.signin){display:none}.il-site .layouts{grid-template-columns:repeat(2,1fr)}.il-site section h2{font-size:30px}}
+.il-site form.stack{display:flex;flex-direction:column;gap:10px;position:relative}
+.il-site form.stack label{font-weight:600;font-size:14px}
+.il-site form.stack h2{font-size:28px}
+.il-site input[type="email"],.il-site form.stack input{width:100%;border:1px solid var(--rule);background:#fff;border-radius:6px;padding:12px 14px;font:inherit;color:var(--ink)}
+.il-site button.btn{font:inherit;cursor:pointer;width:100%}
+.il-site button.btn:disabled{opacity:.6;cursor:progress}
+.il-site .hp{position:absolute;left:-10000px;width:1px;height:1px;overflow:hidden}
+.il-site table.sheet{width:100%;border-collapse:collapse;font-size:14px}
+.il-site table.sheet th,.il-site table.sheet td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--rule);white-space:nowrap}
+.il-site table.sheet th{font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:var(--copper)}
+@media (max-width:860px){.il-site .hero{grid-template-columns:1fr;padding-top:40px}.il-site .hero h1{font-size:40px}.il-site .grid3,.il-site .grid2{grid-template-columns:1fr}.il-site nav.links a:not(.signin):not(.keep){display:none}.il-site .layouts{grid-template-columns:repeat(2,1fr)}.il-site section h2{font-size:30px}}

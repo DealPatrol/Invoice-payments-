@@ -2,7 +2,8 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { CreditCard, Database, ExternalLink, KeyRound, Webhook, Building2, Smartphone, UserX } from 'lucide-react';
+import { CreditCard, Database, ExternalLink, KeyRound, Webhook, Building2, Smartphone, UserX, Sheet } from 'lucide-react';
+import { SheetsLink } from '@/components/settings/SheetsLink';
 import { NativeSettings } from '@/components/native/NativeSettings';
 import { DeleteAccount } from '@/components/settings/DeleteAccount';
 import { useIsNativeIos } from '@/lib/native/useIsNativeIos';
@@ -75,6 +76,9 @@ CRON_SECRET=`}</pre>
           <p className="text-sm text-[var(--text-muted)]">Point your webhook to <code className={code}>/api/webhooks/stripe</code> and listen for <code className={code}>checkout.session.completed</code>, subscription lifecycle, payment failure, and invoice failure events.</p>
         </Section>
         </>)}
+        <Section icon={Sheet} title="Google Sheets" desc="A link key so the Sheets add-on can add a pay link. The Doc and PDF do not need one.">
+          <SheetsLink />
+        </Section>
         <Section icon={UserX} title="Delete account" desc="Permanently remove your account and everything in it.">
           <DeleteAccount />
         </Section>

@@ -4,4 +4,4 @@ export function supportEmail(): string | null {
   return v ? v : null;
 }
 
-export const LEGAL_UPDATED = 'November 23, 2026';
+export const LEGAL_UPDATED = 'December 3, 2026';

@@ -44,7 +44,7 @@ function AppFrame({ children, isPrintView }: { children: React.ReactNode; isPrin
   const open = openPath === pathname;
   const setOpen = (value: boolean) => setOpenPath(value ? pathname : null);
 
-  const isMarketingPage = ['/', '/pricing', '/welcome', '/privacy', '/terms', '/support', '/compare', '/glossary', '/free-invoice-generator', '/templates'].includes(pathname) || pathname.startsWith('/templates/');
+  const isMarketingPage = ['/', '/pricing', '/plans', '/welcome', '/privacy', '/terms', '/support', '/compare', '/glossary', '/free-invoice-generator', '/templates'].includes(pathname) || pathname.startsWith('/templates/');
   const isPublicPage = isMarketingPage || pathname === '/login' || pathname.startsWith('/pay/') || pathname.startsWith('/i/') || pathname.startsWith('/portal/') || pathname.startsWith('/estimate/') || isPrintView;
 
   if (isPublicPage) return children;

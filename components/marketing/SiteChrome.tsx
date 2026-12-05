@@ -12,6 +12,7 @@ export function SiteHeader() {
         <nav className="links" aria-label="Site">
           <Link href="/free-invoice-generator">Free generator</Link>
           <Link href="/templates">Templates</Link>
+          <Link href="/plans">Pricing</Link>
           <Link href="/compare">Compare</Link>
           <Link href="/support">Help</Link>
           <a className="signin web-only" href={appStoreUrl()}>
@@ -34,6 +35,7 @@ export function SiteFooter() {
         <nav aria-label="Footer">
           <Link href="/free-invoice-generator">Free invoice generator</Link>
           <Link href="/templates">Invoice templates by trade</Link>
+          <Link href="/plans">Pricing: free vs Pro</Link>
           <Link href="/compare">Compare invoice apps</Link>
           <Link href="/glossary">Invoicing glossary</Link>
         </nav>

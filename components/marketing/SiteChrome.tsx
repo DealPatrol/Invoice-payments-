@@ -11,6 +11,7 @@ export function SiteHeader() {
           <Link href="/#features">Features</Link>
           <Link className="web-only" href="/pricing">Pricing</Link>
           <Link href="/#faq">FAQ</Link>
+          <Link className="keep" href="/sheets">Sheets</Link>
           <Link className="signin" href="/login">Sign in</Link>
         </nav>
       </div>
@@ -23,7 +24,7 @@ export function SiteFooter() {
     <footer>
       <div className="wrap">
         © {new Date().getFullYear()} Invoice Jot · Estimates are drafts you review before sending; nothing here is legal or tax advice. ·{' '}
-        <span className="web-only"><Link href="/pricing">Pricing</Link> · </span><Link href="/privacy">Privacy</Link> · <Link href="/terms">Terms</Link> · <Link href="/login">Sign in</Link>
+        <span className="web-only"><Link href="/pricing">Pricing</Link> · </span><Link href="/sheets">Sheets</Link> · <Link href="/privacy">Privacy</Link> · <Link href="/terms">Terms</Link> · <Link href="/login">Sign in</Link>
       </div>
     </footer>
   );

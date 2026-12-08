@@ -62,6 +62,8 @@ describe('iOS install hint', () => {
     expect(isAppChromePath('/dashboard')).toBe(true);
     expect(isAppChromePath('/')).toBe(false);
     expect(isAppChromePath('/login')).toBe(false);
+    expect(isAppChromePath('/support')).toBe(false);
+    expect(isAppChromePath('/sheets')).toBe(false);
     expect(isAppChromePath('/studio', '?print=1')).toBe(false);
   });
 });

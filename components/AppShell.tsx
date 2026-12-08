@@ -1,9 +1,10 @@
 'use client';
 
-import { useState } from 'react';
+import { Suspense, useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useSearchParams } from 'next/navigation';
-import { Camera, ClipboardList, FileText, LayoutDashboard, Menu, X, Receipt, Briefcase } from 'lucide-react';
+import { Camera, ClipboardList, FileText, LayoutDashboard, Menu, X, Briefcase } from 'lucide-react';
+import { BrandMark } from './BrandMark';
 import { Sidebar, isActive } from './Sidebar';
 
 const TABS = [
@@ -16,14 +17,32 @@ const TABS = [
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
+  // Only Invoice Studio's print view needs the query string. Calling useSearchParams
+  // for every route made public pages render empty HTML.
+  if (pathname === '/studio') {
+    return (
+      <Suspense fallback={<Shell>{children}</Shell>}>
+        <StudioPrintShell>{children}</StudioPrintShell>
+      </Suspense>
+    );
+  }
+  return <Shell>{children}</Shell>;
+}
+
+function StudioPrintShell({ children }: { children: React.ReactNode }) {
   const searchParams = useSearchParams();
+  const isPrintView = searchParams.get('print') === '1' || searchParams.get('view') === '1';
+  return <Shell isPrintView={isPrintView}>{children}</Shell>;
+}
+
+function Shell({ children, isPrintView = false }: { children: React.ReactNode; isPrintView?: boolean }) {
+  const pathname = usePathname();
   // Drawer auto-closes on navigation because it is tied to the path it was opened on.
   const [openPath, setOpenPath] = useState<string | null>(null);
   const open = openPath === pathname;
   const setOpen = (value: boolean) => setOpenPath(value ? pathname : null);
 
-  const isPrintView = pathname === '/studio' && (searchParams.get('print') === '1' || searchParams.get('view') === '1');
-  const isMarketingPage = pathname === '/' || pathname === '/pricing' || pathname === '/welcome' || pathname === '/privacy' || pathname === '/terms' || pathname === '/sheets';
+  const isMarketingPage = pathname === '/' || pathname === '/pricing' || pathname === '/welcome' || pathname === '/privacy' || pathname === '/terms' || pathname === '/sheets' || pathname === '/support';
   const isPublicPage = isMarketingPage || pathname === '/login' || pathname.startsWith('/pay/') || pathname.startsWith('/i/') || pathname.startsWith('/portal/') || pathname.startsWith('/estimate/') || isPrintView;
 
   if (isPublicPage) return children;
@@ -32,7 +51,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     <div className="flex min-h-screen">
       <header className="no-print fixed inset-x-0 top-0 z-30 flex h-14 items-center gap-3 border-b border-[var(--border)] bg-[color-mix(in_srgb,var(--surface)_85%,transparent)] px-4 backdrop-blur-md lg:hidden">
         <button aria-label="Open menu" onClick={() => setOpen(true)} className="-ml-1 rounded-lg p-1.5 text-[var(--text)] hover:bg-[var(--surface-high)]"><Menu size={20} /></button>
-        <span className="flex items-center gap-2 font-bold tracking-tight text-[var(--text)]"><span className="grid h-6 w-6 place-items-center rounded-md bg-[var(--accent)] text-[var(--on-accent)]"><Receipt size={13} /></span>Invoice Jot</span>
+        <span className="flex items-center gap-2 font-bold tracking-tight text-[var(--text)]"><BrandMark size={24} />Invoice Jot</span>
       </header>
       {open && <div className="no-print fixed inset-0 z-40 bg-black/40 backdrop-blur-sm lg:hidden" onClick={() => setOpen(false)} />}
       <div className={`no-print ${open ? 'block' : 'hidden'} lg:block`}>

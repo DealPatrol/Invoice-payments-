@@ -4,7 +4,8 @@ import { useState } from 'react';
 import { signIn } from 'next-auth/react';
 import { useRouter } from 'next/navigation';
 import { COLORS } from '@/lib/constants';
-import { LogIn, Mail, Lock } from 'lucide-react';
+import { Mail, Lock } from 'lucide-react';
+import { BrandMark } from '@/components/BrandMark';
 
 export function LoginForm({ initialSignUp = false, callbackUrl = '/dashboard' }: { initialSignUp?: boolean; callbackUrl?: string }) {
   const [email, setEmail] = useState('');
@@ -82,12 +83,7 @@ export function LoginForm({ initialSignUp = false, callbackUrl = '/dashboard' }:
         {/* Header */}
         <div className="text-center space-y-2 mb-8">
           <div className="flex items-center justify-center gap-2 mb-4">
-            <div
-              className="p-2 rounded-lg"
-              style={{ background: COLORS.accentGlow }}
-            >
-              <LogIn size={24} style={{ color: COLORS.accent }} />
-            </div>
+            <BrandMark size={40} />
           </div>
           <h1
             className="text-2xl font-bold tracking-tight"

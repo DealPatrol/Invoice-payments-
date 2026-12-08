@@ -31,7 +31,7 @@ export default function TermsPage() {
         <p>We can change or discontinue the add-on. Files already in your Drive stay yours.</p>
         <h2 style={{ fontSize: 24, marginTop: 32 }}>Your account</h2>
         <p>Keep your password private. You can delete your account at any time in Settings. See the <Link href="/privacy">Privacy Policy</Link> for how data is handled.</p>
-        <p>{email ? <>Contact: <a href={`mailto:${email}`}>{email}</a>.</> : <>Contact: use the support link on our App Store page.</>}</p>
+        <p>Contact: <a href={`mailto:${email}`}>{email}</a>, or the <Link href="/support">support page</Link>.</p>
       </main>
     </SiteShell>
   );

@@ -53,7 +53,7 @@ export default function PrivacyPage() {
           Deletion is immediate and cancels any web subscription; App Store subscriptions must be cancelled in iOS Settings &gt; Apple ID &gt; Subscriptions.</p>
 
         <h2 style={{ fontSize: 24, marginTop: 32 }}>Contact</h2>
-        <p>{email ? <>Questions or requests: <a href={`mailto:${email}`}>{email}</a>.</> : <>Questions or requests: use the support link on our App Store page.</>}</p>
+        <p>Questions or requests: <a href={`mailto:${email}`}>{email}</a>, or the <Link href="/support">support page</Link>.</p>
         <p className="fine"><Link href="/terms">Terms of Use</Link></p>
       </main>
     </SiteShell>

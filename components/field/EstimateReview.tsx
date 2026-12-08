@@ -1,7 +1,8 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { CheckCircle2, Receipt, XCircle } from 'lucide-react';
+import { CheckCircle2, XCircle } from 'lucide-react';
+import { BrandMark } from '@/components/BrandMark';
 import { kindLabel, tierLabel } from '@/lib/estimate-domain';
 import type { LineTier, PublicEstimate, Tier } from '@/lib/field-types';
 import { TIERS } from '@/lib/field-types';
@@ -62,7 +63,7 @@ export function EstimateReview({ token }: { token: string }) {
     <div className={shell}>
       <article className="mx-auto w-full max-w-lg overflow-hidden rounded-[var(--radius-lg)] border border-[var(--border)] bg-[var(--surface)] shadow-[var(--shadow-lg)]">
         <header className="flex items-center justify-between border-b border-[var(--border)] px-6 py-4">
-          <span className="flex items-center gap-2 text-sm font-semibold text-[var(--text)]"><span className="grid h-7 w-7 place-items-center rounded-lg bg-[var(--accent)] text-[var(--on-accent)]"><Receipt size={14} /></span>Invoice Jot</span>
+          <span className="flex items-center gap-2 text-sm font-semibold text-[var(--text)]"><BrandMark size={28} />Invoice Jot</span>
           <span className="text-xs font-medium text-[var(--text-muted)]">{estimate.estimateNumber}</span>
         </header>
         <div className="space-y-5 p-6">

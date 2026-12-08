@@ -1,1 +1,14 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="96" fill="#8c4a22"/><text x="256" y="330" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="230" font-weight="700" fill="#f3efe6">IL</text></svg>
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="96" fill="#8c4a22"/>
+  <g transform="translate(256 256) scale(0.92) translate(-256 -256)">
+    <path fill="#f3efe6" d="M138 112h168l86 86v184c0 20-16 36-36 36H138c-20 0-36-16-36-36V148c0-20 16-36 36-36z"/>
+    <path fill="#e4d5c0" d="M306 112l86 86h-66c-11 0-20-9-20-20V112z"/>
+    <path fill="#8c4a22" d="M156 248h168c7 0 12 5 12 12s-5 12-12 12H156c-7 0-12-5-12-12s5-12 12-12zm0 48h128c7 0 12 5 12 12s-5 12-12 12H156c-7 0-12-5-12-12s5-12 12-12zm0 48h88c7 0 12 5 12 12s-5 12-12 12h-88c-7 0-12-5-12-12s5-12 12-12z"/>
+    <g transform="translate(330 352) rotate(-38)">
+      <rect x="-18" y="-92" width="36" height="132" rx="14" fill="#1a1814"/>
+      <rect x="-18" y="18" width="36" height="12" fill="#d08a5c"/>
+      <path fill="#1a1814" d="M-13 30h26L0 86z"/>
+      <path fill="#d08a5c" d="M-4 36h8L0 62z"/>
+    </g></g>
+</svg>

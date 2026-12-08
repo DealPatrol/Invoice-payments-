@@ -25,7 +25,18 @@ export const metadata: Metadata = {
   icons: {
     apple: [{ url: "/apple-touch-icon.png", sizes: "180x180", type: "image/png" }],
   },
-  openGraph: { title: "Invoice Jot", description: "Snap it. Say it. Send it, priced from your book.", type: "website" },
+  openGraph: {
+    title: "Invoice Jot",
+    description: "Snap it. Say it. Send it, priced from your book.",
+    type: "website",
+    images: [{ url: "/og.png", width: 1200, height: 630, alt: "Invoice Jot" }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Invoice Jot",
+    description: "Snap it. Say it. Send it, priced from your book.",
+    images: ["/og.png"],
+  },
 };
 
 export const viewport: Viewport = {
@@ -49,11 +60,12 @@ export default function RootLayout({
         <script dangerouslySetInnerHTML={{ __html: NATIVE_FLAG_SCRIPT }} />
       </head>
       <body>
-        <Suspense>
+        {/* Query-string hooks bail the whole page out of server rendering if they share a Suspense boundary with the page. */}
+        <Suspense fallback={null}>
           <PwaSupport />
-          <NativeBridge />
-          <AppShell>{children}</AppShell>
         </Suspense>
+        <NativeBridge />
+        <AppShell>{children}</AppShell>
       </body>
     </html>
   );

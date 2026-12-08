@@ -38,7 +38,7 @@ export function isCustomerFacingPath(pathname: string, search = '') {
 
 export function isAppChromePath(pathname: string, search = '') {
   if (isCustomerFacingPath(pathname, search)) return false;
-  if (pathname === '/' || pathname === '/pricing' || pathname === '/welcome' || pathname === '/login' || pathname === '/privacy' || pathname === '/terms') {
+  if (pathname === '/' || pathname === '/pricing' || pathname === '/welcome' || pathname === '/login' || pathname === '/privacy' || pathname === '/terms' || pathname === '/support' || pathname === '/sheets') {
     return false;
   }
   return true;

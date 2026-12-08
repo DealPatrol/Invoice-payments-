@@ -7,7 +7,8 @@
 .il-site .wrap{max-width:1080px;margin:0 auto;padding:0 24px}
 .il-site header.top{border-bottom:1px solid var(--rule);position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--paper) 92%,transparent);backdrop-filter:blur(8px)}
 .il-site header.top .wrap{display:flex;align-items:center;justify-content:space-between;height:64px;gap:16px}
-.il-site .logo{font-family:var(--font-serif),Georgia,serif;font-size:22px;font-weight:700;color:var(--ink);text-decoration:none;white-space:nowrap}
+.il-site .logo{display:inline-flex;align-items:center;gap:10px;font-family:var(--font-serif),Georgia,serif;font-size:22px;font-weight:700;color:var(--ink);text-decoration:none;white-space:nowrap}
+.il-site .logo img{width:28px;height:28px;display:block}
 .il-site .logo span{color:var(--copper)}
 .il-site nav.links a{color:var(--ink-2);text-decoration:none;margin-left:22px;font-size:15px}
 .il-site nav.links a.signin{color:var(--ink);font-weight:600}

@@ -155,7 +155,7 @@ export function CreateInvoiceForm() {
           </div>
         </div>
         <Link
-          href="/templates"
+          href="/template-gallery"
           className="px-4 py-2 rounded-lg font-medium transition-all text-sm"
           style={{
             background: COLORS.accent,

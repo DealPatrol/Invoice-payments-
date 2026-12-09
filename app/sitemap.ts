@@ -1,6 +1,7 @@
 import type { MetadataRoute } from 'next';
+import { TRADES } from '@/lib/seo/trades';
 
-const PATHS = ['/', '/pricing', '/sheets', '/support', '/privacy', '/terms'] as const;
+const PATHS = ['/', '/pricing', '/sheets', '/support', '/privacy', '/terms', '/free-invoice-generator', '/templates', '/plans', '/compare', '/glossary'] as const;
 
 function siteOrigin(): string {
   const configured = process.env.NEXT_PUBLIC_SITE_URL?.trim();
@@ -9,9 +10,16 @@ function siteOrigin(): string {
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const origin = siteOrigin();
-  return PATHS.map((path) => ({
-    url: new URL(path, `${origin}/`).toString(),
-    changeFrequency: path === '/' ? 'weekly' : 'monthly',
-    priority: path === '/' ? 1 : path === '/support' || path === '/pricing' ? 0.8 : 0.5,
-  }));
+  return [
+    ...PATHS.map((path) => ({
+      url: new URL(path, `${origin}/`).toString(),
+      changeFrequency: path === '/' ? ('weekly' as const) : ('monthly' as const),
+      priority: path === '/' ? 1 : path === '/support' || path === '/pricing' ? 0.8 : 0.5,
+    })),
+    ...TRADES.map((t) => ({
+      url: new URL(`/templates/${t.slug}`, `${origin}/`).toString(),
+      changeFrequency: 'monthly' as const,
+      priority: 0.6,
+    })),
+  ];
 }

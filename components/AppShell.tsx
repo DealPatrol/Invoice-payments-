@@ -15,6 +15,11 @@ const TABS = [
   { href: '/invoices', label: 'Invoices', icon: FileText },
 ];
 
+/**
+ * Only /studio reads the query string (print/view mode). Keeping useSearchParams out of every
+ * other route lets public pages (/, /templates/*, /free-invoice-generator, ...) render fully on
+ * the server, which search engines and answer engines need.
+ */
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   // Only Invoice Studio's print view needs the query string. Calling useSearchParams
@@ -42,7 +47,7 @@ function Shell({ children, isPrintView = false }: { children: React.ReactNode; i
   const open = openPath === pathname;
   const setOpen = (value: boolean) => setOpenPath(value ? pathname : null);
 
-  const isMarketingPage = pathname === '/' || pathname === '/pricing' || pathname === '/welcome' || pathname === '/privacy' || pathname === '/terms' || pathname === '/sheets' || pathname === '/support';
+  const isMarketingPage = ['/', '/pricing', '/plans', '/welcome', '/privacy', '/terms', '/sheets', '/support', '/compare', '/glossary', '/free-invoice-generator', '/templates'].includes(pathname) || pathname.startsWith('/templates/');
   const isPublicPage = isMarketingPage || pathname === '/login' || pathname.startsWith('/pay/') || pathname.startsWith('/i/') || pathname.startsWith('/portal/') || pathname.startsWith('/estimate/') || isPrintView;
 
   if (isPublicPage) return children;

@@ -23,7 +23,7 @@ export const NAV_GROUPS = [
   { title: 'Grow', items: [
     { href: '/reminders', label: 'Smart reminders', icon: Bell },
     { href: '/reports', label: 'Reports', icon: BarChart3 },
-    { href: '/templates', label: 'Templates', icon: Palette },
+    { href: '/template-gallery', label: 'Templates', icon: Palette },
     { href: '/networks', label: 'Networks', icon: Globe, badge: 'Soon' },
   ] },
   { title: 'Account', items: [

@@ -15,6 +15,9 @@ export default function PricingPage() {
       <main className="wrap">
         <section style={{ borderTop: 0 }}>
           <div className="eyebrow">Pricing</div>
+          <p className="fine" data-testid="iphone-pricing-link" style={{ marginBottom: 12 }}>
+            Looking for the iPhone app? Its pricing (free to start, Pro $4.99/week, $9.99/month or $59.99/year, billed by Apple) is on the <Link href="/plans">iPhone app pricing page</Link>. The plans below are for the web workspace only.
+          </p>
           <h2>Pick a plan. Change it anytime.</h2>
           <p className="muted" style={{ marginBottom: 28 }}>Every plan includes unlimited manual estimates and invoices, client approval links and your own price book.</p>
           <PricingCards />

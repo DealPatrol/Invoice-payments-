@@ -10,3 +10,8 @@ coverage/
 *.tsbuildinfo
 
 /generated/prisma
+
+# Keep a placeholder so `npx cap sync ios` (CI) finds the local-first app dir before the Vite build.
+!mobile/dist/
+mobile/dist/*
+!mobile/dist/index.html

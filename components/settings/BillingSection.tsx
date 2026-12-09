@@ -59,10 +59,12 @@ export function BillingSection() {
             </button>
           </>
         )}
-        <button type="button" disabled={portalBusy} onClick={openBillingPortal} className={paid ? btnPrimary : btnGhost}>Manage billing</button>
+        {paid && (
+          <button type="button" disabled={portalBusy} onClick={openBillingPortal} className={btnPrimary}>Manage billing</button>
+        )}
       </div>
       <p className="mt-3 text-xs text-[var(--text-muted)]">
-        Payments are handled by Stripe. Change plan, update your card, download receipts or cancel in Manage billing.
+        Payments are handled by Stripe. Once you subscribe, Manage billing lets you change plan, update your card, download receipts or cancel (Stripe may ask for your account email and send you a sign-in link).
         See the <Link className="underline" href="/terms">Terms</Link> for billing and refunds.
       </p>
       {(checkout.error || portalError) && (

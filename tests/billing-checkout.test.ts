@@ -17,12 +17,13 @@ vi.mock('@/lib/stripe', () => ({
 }));
 
 import { createPortalSession, createSubscriptionCheckout } from '@/lib/billing';
-import { PLAN_PRICE_IDS, PORTAL_CONFIG_ID } from '@/lib/config';
+import { PLAN_PRICE_IDS, PLAN_LINKS, PORTAL_CONFIG_ID, PORTAL_LOGIN_URL } from '@/lib/config';
 
 const DAY = 24 * 60 * 60 * 1000;
 
-describe('createSubscriptionCheckout', () => {
+describe('createSubscriptionCheckout (Checkout sessions, INVOICEJOT_STRIPE_SESSIONS=true)', () => {
   beforeEach(() => {
+    vi.stubEnv('INVOICEJOT_STRIPE_SESSIONS', 'true');
     Object.values(m).forEach((fn) => fn.mockReset());
     m.sessionsCreate.mockResolvedValue({ url: 'https://checkout.stripe.com/c/pay/cs_test' });
     m.customersCreate.mockResolvedValue({ id: 'cus_new' });
@@ -75,8 +76,8 @@ describe('createSubscriptionCheckout', () => {
   });
 });
 
-describe('createPortalSession', () => {
-  beforeEach(() => { Object.values(m).forEach((fn) => fn.mockReset()); });
+describe('createPortalSession (sessions on)', () => {
+  beforeEach(() => { vi.stubEnv('INVOICEJOT_STRIPE_SESSIONS', 'true'); Object.values(m).forEach((fn) => fn.mockReset()); });
 
   it('opens the Invoice Jot portal configuration for the stored customer', async () => {
     m.findUniqueOrThrow.mockResolvedValue({ stripeCustomerId: 'cus_1' });
@@ -88,5 +89,32 @@ describe('createPortalSession', () => {
   it('explains when there is no Stripe customer yet', async () => {
     m.findUniqueOrThrow.mockResolvedValue({ stripeCustomerId: null });
     await expect(createPortalSession('u1')).rejects.toThrow('No paid plan yet');
+  });
+});
+
+describe('default mode (no Workspace API key): Payment Links + hosted portal login', () => {
+  beforeEach(() => { vi.unstubAllEnvs(); Object.values(m).forEach((fn) => fn.mockReset()); });
+
+  it('sends the account to the Workspace Payment Link tagged with its id and email', async () => {
+    m.findUniqueOrThrow.mockResolvedValue({ id: 'u5', stripeCustomerId: null, subscriptionStatus: 'inactive', stripeSubscriptionId: null, createdAt: new Date() });
+    const { url } = await createSubscriptionCheckout('u5', 'shop@example.com', 'solo');
+    const parsed = new URL(url!);
+    expect(`${parsed.origin}${parsed.pathname}`).toBe(PLAN_LINKS.solo);
+    expect(parsed.searchParams.get('client_reference_id')).toBe('u5');
+    expect(parsed.searchParams.get('prefilled_email')).toBe('shop@example.com');
+    expect(m.sessionsCreate).not.toHaveBeenCalled();
+  });
+
+  it('still blocks a second subscription and bad plans', async () => {
+    m.findUniqueOrThrow.mockResolvedValue({ id: 'u6', stripeCustomerId: 'c', subscriptionStatus: 'trialing', stripeSubscriptionId: 's', createdAt: new Date() });
+    await expect(createSubscriptionCheckout('u6', 'a@b.co', 'pro')).rejects.toThrow('already have a subscription');
+    await expect(createSubscriptionCheckout('u6', 'a@b.co', 'enterprise')).rejects.toThrow('Solo or Pro');
+  });
+
+  it('opens the hosted Customer Portal login page', async () => {
+    const { url } = await createPortalSession('u5');
+    expect(url).toBe(PORTAL_LOGIN_URL);
+    expect(PORTAL_LOGIN_URL).toMatch(/^https:\/\/billing\.stripe\.com\/p\/login\//);
+    expect(m.portalCreate).not.toHaveBeenCalled();
   });
 });

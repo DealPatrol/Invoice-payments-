@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { getServerSession } from 'next-auth';
 import { SiteShell } from '@/components/marketing/SiteChrome';
 import { authOptions } from '@/lib/authOptions';
-import { isPaidPlanId } from '@/lib/config';
+import { isPaidPlanId, stripeSessionsEnabled } from '@/lib/config';
 import { getStripe } from '@/lib/stripe';
 import { handlePlanLinkCheckout } from '@/lib/stripe-webhook';
 
@@ -15,7 +15,7 @@ export const dynamic = 'force-dynamic';
  * activate the plan right away; the Stripe webhook does the same and is the source of truth.
  */
 async function confirm(sessionId: string | undefined, userId: string | undefined): Promise<'active' | 'pending'> {
-  if (!sessionId || !userId) return 'pending';
+  if (!sessionId || !userId || !stripeSessionsEnabled()) return 'pending';
   try {
     const checkout = await getStripe().checkout.sessions.retrieve(sessionId);
     const plan = checkout.metadata?.plan;
@@ -44,14 +44,19 @@ export default async function BillingSuccessPage({ searchParams }: { searchParam
             ? 'Your plan is active. Stripe will email your receipt.'
             : 'Stripe has your subscription and will email your receipt. Your plan can take a minute to switch on; refresh Settings if it still shows Free.'}
         </p>
+        {!session && (
+          <p className="muted"><b>Next:</b> create your account (or sign in) with the same email you used at checkout so we can attach your plan to it.</p>
+        )}
         <ol className="steps">
           <li><b>Set your five numbers</b>: labor rate, trip fee, markup, minimum job and tax rate.</li>
           <li><b>Add your price book</b>, then snap your first job.</li>
           <li><b>Manage billing</b> any time in Settings: change plan, update your card or cancel.</li>
         </ol>
         <div className="cta-row">
-          <Link className="btn" href={session ? '/dashboard' : '/login'}>{session ? 'Open my dashboard' : 'Sign in'}</Link>
-          <Link className="btn ghost" href="/settings">Billing settings</Link>
+          {session
+            ? <Link className="btn" href="/dashboard">Open my dashboard</Link>
+            : <><Link className="btn" href="/login?signup=1">Create my account</Link><Link className="btn ghost" href="/login">I already have one</Link></>}
+          {session && <Link className="btn ghost" href="/settings">Billing settings</Link>}
         </div>
       </main>
     </SiteShell>

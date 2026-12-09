@@ -38,6 +38,21 @@ export const PLAN_LINKS = {
   pro: process.env.NEXT_PUBLIC_IL_PRO_LINK || 'https://buy.stripe.com/3cIbJ3cvQeERcSt8ig0Ba04',
 } as const;
 
+/** Stripe Price ids for the live Invoice Jot plans (Workspace account; public ids, not secrets). */
+export const PLAN_PRICE_IDS = {
+  solo: process.env.STRIPE_SOLO_PRICE_ID || 'price_1UaHEVRJZZUpaweBCImHfRDU',
+  pro: process.env.STRIPE_PRO_PRICE_ID || 'price_1UaHEbRJZZUpaweBHWUMl8Aq',
+} as const;
+
+/** Stripe Customer Portal configuration dedicated to Invoice Jot (plan switch between Solo/Pro, card, cancel, receipts). */
+export const PORTAL_CONFIG_ID = process.env.STRIPE_PORTAL_CONFIG_ID || 'bpc_1UkpiPRJZZUpaweBOp9UMAfX';
+
+export type PaidPlanId = keyof typeof PLAN_PRICE_IDS;
+
+export function isPaidPlanId(value: unknown): value is PaidPlanId {
+  return value === 'solo' || value === 'pro';
+}
+
 /** Founding pilot promo code (first 25 shops, Pro at $19/mo for 12 months). */
 export const FOUNDING_PROMO_CODE = 'ALFOUNDING';
 

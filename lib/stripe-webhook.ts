@@ -1,5 +1,5 @@
 import Stripe from 'stripe';
-import { isPlan, type Plan } from './config';
+import { isPaidPlanId, isPlan, type Plan } from './config';
 import { prisma } from './db';
 import { PAYMENT_LINK_PLANS, PRICE_PLANS } from './lab-plan';
 import { recordStripePayment } from './studio-server';
@@ -83,6 +83,12 @@ async function handleCheckoutCompleted(session: Stripe.Checkout.Session) {
         data: { status: 'paid', paidDate: new Date() },
       }),
     ]);
+    return;
+  }
+
+  // Invoice Jot plan bought through our own Stripe Checkout session (/api/billing/checkout).
+  if (session.metadata?.kind === 'invoicejot_plan' && isPaidPlanId(session.metadata.plan)) {
+    await handlePlanLinkCheckout(session, session.metadata.plan);
     return;
   }
 

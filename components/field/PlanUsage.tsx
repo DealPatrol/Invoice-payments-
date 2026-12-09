@@ -50,8 +50,8 @@ export function PlanUsage({ onLoad }: { onLoad?: (usage: Usage) => void }) {
       )}
       {!native && (usage.onTrial || usage.plan !== 'pro') && (
         <span className="ml-1">
-          {usage.plan !== 'solo' && !usage.onTrial && <><a className="font-semibold text-[var(--accent)] underline" href={usage.upgrade.solo}>Solo $19/mo</a>{' · '}</>}
-          <a className="font-semibold text-[var(--accent)] underline" href={usage.upgrade.pro}>{usage.onTrial ? 'Keep Pro, $29/mo' : 'Pro $29/mo'}</a>
+          {usage.plan !== 'solo' && !usage.onTrial && <><a className="font-semibold text-[var(--accent)] underline" href="/billing/start?plan=solo">Solo $19/mo</a>{' · '}</>}
+          <a className="font-semibold text-[var(--accent)] underline" href="/billing/start?plan=pro">{usage.onTrial ? 'Keep Pro, $29/mo' : 'Pro $29/mo'}</a>
           {' · '}<Link className="underline" href="/pricing">Compare plans</Link>
         </span>
       )}

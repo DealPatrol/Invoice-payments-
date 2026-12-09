@@ -20,7 +20,7 @@ export default function TermsPage() {
         <p>Invoice Jot helps contractors write estimates and invoices and collect payment from their own clients. Estimates are drafts you review before sending; nothing in the app is legal or tax advice.</p>
         <h2 style={{ fontSize: 24, marginTop: 32 }}>Subscriptions</h2>
         <ul>
-          <li><b>Web:</b> plans are billed by Stripe and can be managed or cancelled from Settings on the web or the link in your Stripe receipt.</li>
+          <li><b>Web:</b> Solo ($19/mo) and Pro ($29/mo) are billed monthly by Stripe and renew until you cancel. Change plan, update your card or cancel any time from Settings &gt; Manage billing, or the link in your Stripe receipt. After you cancel, your plan stays active until the end of the period you already paid for. Payments are not prorated or refunded for a period that has already started, but if you were charged in error or something went wrong, email us and we will make it right.</li>
           <li><b>iPhone app:</b> Invoice Jot Pro is an auto-renewing App Store subscription billed to your Apple ID. It renews unless cancelled at least 24 hours before the end of the period; manage it in iOS Settings &gt; Apple ID &gt; Subscriptions. Apple&apos;s <a href={APPLE_STANDARD_EULA_URL}>Licensed Application End User License Agreement</a> also applies to the app.</li>
         </ul>
         <h2 style={{ fontSize: 24, marginTop: 32 }}>Your clients&apos; payments</h2>

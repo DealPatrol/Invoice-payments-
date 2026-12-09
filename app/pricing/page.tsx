@@ -24,7 +24,7 @@ export default function PricingPage() {
             <div className="cta-row"><a className="btn" href={foundingPilotLink()} rel="noopener">Claim a founding spot</a></div>
           </div>
           <p className="fine" style={{ marginTop: 18 }}>
-            Prices in USD. Checkout is handled securely by Stripe. After checkout, <Link href="/login?signup=1">create your account</Link> with the same email so we can match your plan.
+            Prices in USD. Checkout is handled securely by Stripe, and you can cancel any time in Settings. Pick a plan and we will ask you to <Link href="/login?signup=1">create your free account</Link> first, so your plan is attached to it (the founding spot above is bought first; use the same email when you create your account). See the <Link href="/terms">Terms</Link> for billing and refunds.
             Invoice Jot takes no cut of the payments you collect.
           </p>
         </section>

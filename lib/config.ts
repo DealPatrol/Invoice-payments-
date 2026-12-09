@@ -47,6 +47,21 @@ export const PLAN_PRICE_IDS = {
 /** Stripe Customer Portal configuration dedicated to Invoice Jot (plan switch between Solo/Pro, card, cancel, receipts). */
 export const PORTAL_CONFIG_ID = process.env.STRIPE_PORTAL_CONFIG_ID || 'bpc_1UkpiPRJZZUpaweBOp9UMAfX';
 
+/**
+ * Hosted Customer Portal login page (public URL, not a secret): customers enter their email and Stripe mails a link.
+ * Used while the app's own STRIPE_SECRET_KEY is not a Workspace-account key.
+ */
+export const PORTAL_LOGIN_URL = process.env.STRIPE_PORTAL_LOGIN_URL || 'https://billing.stripe.com/p/login/fZufZjeDY9kx2dP4200Ba00';
+
+/**
+ * Set INVOICEJOT_STRIPE_SESSIONS=true once STRIPE_SECRET_KEY is a key for the Workspace Stripe account (where the Solo/Pro prices and
+ * the portal configuration live). Then the app creates Checkout and portal sessions itself. Until then, the Workspace Payment Links
+ * and the hosted portal login page are used, which need no API key.
+ */
+export function stripeSessionsEnabled(): boolean {
+  return process.env.INVOICEJOT_STRIPE_SESSIONS === 'true';
+}
+
 export type PaidPlanId = keyof typeof PLAN_PRICE_IDS;
 
 export function isPaidPlanId(value: unknown): value is PaidPlanId {

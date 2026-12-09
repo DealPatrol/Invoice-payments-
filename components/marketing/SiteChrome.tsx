@@ -1,5 +1,4 @@
 import Link from 'next/link';
-import { appStoreUrl } from '@/lib/seo/site';
 import './marketing.css';
 
 export function SiteHeader() {
@@ -7,17 +6,17 @@ export function SiteHeader() {
     <header className="top">
       <div className="wrap">
         <Link className="logo" href="/">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/icon.svg" alt="" width={28} height={28} />
           Invoice <span>Jot</span>
         </Link>
         <nav className="links" aria-label="Site">
-          <Link href="/free-invoice-generator">Free generator</Link>
-          <Link href="/templates">Templates</Link>
-          <Link href="/plans">Pricing</Link>
-          <Link href="/compare">Compare</Link>
-          <Link href="/support">Help</Link>
-          <a className="signin web-only" href={appStoreUrl()}>
-            Get the app
-          </a>
+          <Link href="/#how">How it works</Link>
+          <Link href="/#features">Features</Link>
+          <Link className="web-only" href="/pricing">Pricing</Link>
+          <Link href="/#faq">FAQ</Link>
+          <Link className="keep" href="/sheets">Sheets</Link>
+          <Link className="signin" href="/login">Sign in</Link>
         </nav>
       </div>
     </header>
@@ -27,26 +26,10 @@ export function SiteHeader() {
 export function SiteFooter() {
   return (
     <footer>
-      <div className="wrap footer-grid">
-        <div>
-          <b>Invoice Jot</b>
-          <p className="fine">Invoices, estimates and receipts for small businesses. No account; your data stays on your device. Nothing here is legal or tax advice.</p>
-        </div>
-        <nav aria-label="Footer">
-          <Link href="/free-invoice-generator">Free invoice generator</Link>
-          <Link href="/templates">Invoice templates by trade</Link>
-          <Link href="/plans">Pricing: free vs Pro</Link>
-          <Link href="/compare">Compare invoice apps</Link>
-          <Link href="/glossary">Invoicing glossary</Link>
-        </nav>
-        <nav aria-label="Company">
-          <Link href="/support">Support</Link>
-          <Link href="/privacy">Privacy</Link>
-          <Link href="/terms">Terms</Link>
-          <Link href="/login">Web app sign in</Link>
-        </nav>
+      <div className="wrap">
+        © {new Date().getFullYear()} Invoice Jot · Estimates are drafts you review before sending; nothing here is legal or tax advice. ·{' '}
+        <span className="web-only"><Link href="/pricing">Pricing</Link> · </span><Link href="/sheets">Sheets</Link> · <Link href="/support">Support</Link> · <Link href="/privacy">Privacy</Link> · <Link href="/terms">Terms</Link> · <Link href="/login">Sign in</Link>
       </div>
-      <div className="wrap fine">© {new Date().getFullYear()} Front Porch Growth · invoicejot.com</div>
     </footer>
   );
 }

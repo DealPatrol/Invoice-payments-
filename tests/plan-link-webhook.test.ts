@@ -61,3 +61,18 @@ describe('Workspace billing ids', () => {
     expect(Object.keys(PAYMENT_LINK_PLANS)).toHaveLength(4);
   });
 });
+
+describe('plan bought through our own Stripe Checkout session', () => {
+  beforeEach(() => { m.findUnique.mockReset(); m.update.mockReset(); });
+
+  it('marks the signed-in account Pro from metadata + client_reference_id', async () => {
+    m.findUnique.mockResolvedValueOnce({ id: 'user_9' });
+    await processStripeEvent(event({ mode: 'subscription', client_reference_id: 'user_9', customer: 'cus_9', subscription: 'sub_9', metadata: { kind: 'invoicejot_plan', userId: 'user_9', plan: 'pro' } }));
+    expect(m.update).toHaveBeenCalledWith({ where: { id: 'user_9' }, data: { plan: 'pro', subscriptionStatus: 'active', stripeCustomerId: 'cus_9', stripeSubscriptionId: 'sub_9' } });
+  });
+
+  it('ignores an unknown plan name', async () => {
+    await processStripeEvent(event({ mode: 'subscription', client_reference_id: 'user_9', metadata: { kind: 'invoicejot_plan', userId: 'user_9', plan: 'enterprise' } }));
+    expect(m.update).not.toHaveBeenCalled();
+  });
+});

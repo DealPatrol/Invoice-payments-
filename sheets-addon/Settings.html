@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <style>
+    :root { --paper:#f3efe6; --ink:#1a1814; --muted:#5c554d; --line:#ddd4c3; --copper:#8c4a22; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--paper); color: var(--ink); font: 13px/1.4 "Segoe UI", system-ui, sans-serif; }
+    main { padding: 16px 16px 24px; }
+    h1 { font: 600 20px/1.2 Georgia, serif; margin: 0 0 6px; }
+    p { color: var(--muted); margin: 0 0 10px; }
+    label { display: block; font-weight: 650; margin: 10px 0 4px; }
+    input, textarea, select, button { font: inherit; width: 100%; }
+    input, textarea, select { border: 1px solid var(--line); border-radius: 6px; padding: 8px; background: #fff; color: var(--ink); }
+    textarea { min-height: 64px; resize: vertical; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    button { margin-top: 14px; border: 0; border-radius: 6px; padding: 10px 12px; background: var(--copper); color: #fff8ef; font-weight: 700; cursor: pointer; }
+    button:disabled { opacity: .55; cursor: progress; }
+    .status { min-height: 1.2em; margin-top: 8px; }
+    .ok { color: #047857; }
+    .err { color: #9f1239; }
+    a { color: var(--copper); }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Settings</h1>
+    <p>Saved in your Google account for this add-on only. Other people who open the sheet cannot see them.</p>
+    <form id="form">
+      <label for="businessName">Business name</label>
+      <input id="businessName" name="businessName" autocomplete="organization">
+      <div class="grid">
+        <div>
+          <label for="businessEmail">Email</label>
+          <input id="businessEmail" name="businessEmail" autocomplete="email">
+        </div>
+        <div>
+          <label for="phone">Phone</label>
+          <input id="phone" name="phone" autocomplete="tel">
+        </div>
+      </div>
+      <label for="address">Address</label>
+      <textarea id="address" name="address"></textarea>
+      <div class="grid">
+        <div>
+          <label for="country">Country</label>
+          <input id="country" name="country" value="US">
+        </div>
+        <div>
+          <label for="currency">Currency</label>
+          <input id="currency" name="currency" maxlength="3" value="USD">
+        </div>
+      </div>
+      <div class="grid">
+        <div>
+          <label for="taxPercent">Tax percent</label>
+          <input id="taxPercent" name="taxPercent" inputmode="decimal" value="0">
+        </div>
+        <div>
+          <label for="template">Template</label>
+          <select id="template" name="template">
+            <option value="classic">Classic ledger</option>
+            <option value="compact">Compact receipt</option>
+          </select>
+        </div>
+      </div>
+      <div class="grid">
+        <div>
+          <label for="prefix">Invoice prefix</label>
+          <input id="prefix" name="prefix" value="INV">
+        </div>
+        <div>
+          <label for="nextNumber">Next number</label>
+          <input id="nextNumber" name="nextNumber" inputmode="numeric" value="1">
+        </div>
+      </div>
+      <label for="paymentUrl">Your payment link</label>
+      <input id="paymentUrl" name="paymentUrl" placeholder="https://">
+      <p>Stripe, Square, PayPal, or any other link you already use. Printed on the invoice. Invoice Jot does not change how that link gets paid.</p>
+      <label for="paymentNote">Payment note</label>
+      <textarea id="paymentNote" name="paymentNote" placeholder="Check, cash, or other instructions"></textarea>
+      <label for="linkKey">Invoice Jot link key</label>
+      <input id="linkKey" name="linkKey" type="password" autocomplete="off">
+      <p>Optional. Create it in Invoice Jot under Settings, then paste it here. It is only sent to Invoice Jot when you check “Add an Invoice Jot pay link.” <a href="https://invoicejot.com/settings" target="_blank" rel="noopener">Open Settings</a></p>
+      <button type="submit" id="save">Save settings</button>
+      <p class="status" id="status" role="status"></p>
+    </form>
+  </main>
+  <script>
+    var fields = ['businessName', 'businessEmail', 'phone', 'address', 'country', 'currency', 'taxPercent', 'template', 'prefix', 'nextNumber', 'paymentUrl', 'paymentNote', 'linkKey'];
+
+    function fill(settings) {
+      fields.forEach(function (key) {
+        if (settings && settings[key] != null) document.getElementById(key).value = settings[key];
+      });
+    }
+
+    google.script.run
+      .withSuccessHandler(fill)
+      .withFailureHandler(function (err) {
+        document.getElementById('status').textContent = (err && err.message) || 'Could not load settings.';
+        document.getElementById('status').className = 'status err';
+      })
+      .getSettings();
+
+    document.getElementById('form').addEventListener('submit', function (event) {
+      event.preventDefault();
+      var button = document.getElementById('save');
+      var status = document.getElementById('status');
+      button.disabled = true;
+      var payload = {};
+      fields.forEach(function (key) { payload[key] = document.getElementById(key).value; });
+      google.script.run
+        .withSuccessHandler(function () {
+          button.disabled = false;
+          status.textContent = 'Saved in your Google account.';
+          status.className = 'status ok';
+        })
+        .withFailureHandler(function (err) {
+          button.disabled = false;
+          status.textContent = (err && err.message) || 'Could not save.';
+          status.className = 'status err';
+        })
+        .saveSettings(payload);
+    });
+  </script>
+</body>
+</html>

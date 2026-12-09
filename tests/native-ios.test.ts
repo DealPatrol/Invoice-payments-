@@ -20,6 +20,8 @@ describe('native iOS detection', () => {
     expect(nativeRedirectFor('/')).toBe('/dashboard');
     expect(nativeRedirectFor('/welcome')).toBe('/dashboard');
     expect(nativeRedirectFor('/pricing')).toBe('/ios/upgrade');
+    expect(nativeRedirectFor('/billing/start')).toBe('/dashboard');
+    expect(nativeRedirectFor('/billing/success')).toBe('/dashboard');
     expect(nativeRedirectFor('/invoices')).toBeNull();
     expect(nativeRedirectFor('/pay/abc')).toBeNull();
   });

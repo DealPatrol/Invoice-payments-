@@ -3,8 +3,12 @@ import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/authOptions';
 import { createPortalSession } from '@/lib/billing';
 import { isDemoMode } from '@/lib/config';
+import { isNativeIosUserAgent } from '@/lib/native/platform';
 
-export async function POST() {
+export async function POST(request: Request) {
+  if (isNativeIosUserAgent(request.headers.get('user-agent'))) {
+    return NextResponse.json({ error: 'Manage your subscription in iOS Settings > Apple ID > Subscriptions.' }, { status: 403 });
+  }
   if (isDemoMode()) {
     return NextResponse.json({ error: 'Billing is disabled in demo mode' }, { status: 503 });
   }

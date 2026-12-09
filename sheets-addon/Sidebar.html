@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <style>
+    :root { --paper:#f3efe6; --ink:#1a1814; --muted:#5c554d; --line:#ddd4c3; --copper:#8c4a22; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--paper); color: var(--ink); font: 13px/1.45 "Segoe UI", system-ui, sans-serif; }
+    main { padding: 14px 14px 20px; }
+    h1 { font: 600 18px/1.2 Georgia, serif; margin: 0 0 4px; }
+    .muted { color: var(--muted); margin: 0 0 12px; }
+    label { display: block; font-weight: 650; margin: 12px 0 4px; }
+    select, button { font: inherit; }
+    select { width: 100%; padding: 8px; border: 1px solid var(--line); border-radius: 6px; background: #fff; }
+    .row { display: flex; gap: 8px; }
+    .row label { flex: 1; font-weight: 500; border: 1px solid var(--line); border-radius: 6px; padding: 8px; background: #fff; }
+    button { border: 0; border-radius: 6px; padding: 10px 12px; cursor: pointer; }
+    button.primary { width: 100%; background: var(--copper); color: #fff8ef; font-weight: 700; margin-top: 12px; }
+    button.primary:disabled { opacity: .55; cursor: progress; }
+    button.link { background: none; color: var(--copper); padding: 0; font-weight: 650; }
+    .checks { margin-top: 10px; }
+    .checks label { font-weight: 500; display: flex; gap: 8px; align-items: flex-start; }
+    .card { background: #fbf8f2; border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; margin-top: 8px; }
+    .card strong { display: block; }
+    .err { color: #9f1239; }
+    .ok { color: #047857; }
+    a { color: var(--copper); }
+    .result { border-top: 1px solid var(--line); padding-top: 8px; margin-top: 8px; }
+    .result a { display: inline-block; margin-right: 10px; }
+    details { margin-top: 14px; color: var(--muted); }
+    summary { cursor: pointer; color: var(--ink); font-weight: 650; }
+    .tools { display: flex; justify-content: space-between; margin-top: 10px; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Invoice Jot</h1>
+    <p class="muted" id="intro">Select the invoice rows, then create a Doc or PDF in your Drive.</p>
+    <div class="tools">
+      <button class="link" type="button" id="read">Read selected rows</button>
+      <button class="link" type="button" id="settings">Settings</button>
+    </div>
+    <div id="preview"></div>
+    <p class="err" id="warn" hidden></p>
+    <label for="template">Template</label>
+    <select id="template">
+      <option value="classic">Classic ledger</option>
+      <option value="compact">Compact receipt</option>
+    </select>
+    <label>File</label>
+    <div class="row">
+      <label><input type="radio" name="format" value="both" checked> Doc and PDF</label>
+      <label><input type="radio" name="format" value="doc"> Doc</label>
+      <label><input type="radio" name="format" value="pdf"> PDF</label>
+    </div>
+    <div class="checks">
+      <label><input type="checkbox" id="pay"> Add an Invoice Jot pay link</label>
+      <p class="muted" id="payHelp">Optional. Uses the link key in Settings and creates the invoice on your Invoice Jot account.</p>
+    </div>
+    <button class="primary" type="button" id="create" disabled>Create invoice</button>
+    <div id="results"></div>
+    <details>
+      <summary>Sheet columns</summary>
+      <p>Use a header row: Client, Email, Description, Qty, Rate, Due date, Notes. Rows with the same client and due date become one invoice. An Amount column works if you do not have Qty and Rate.</p>
+      <button class="link" type="button" id="sample">Insert sample rows</button>
+    </details>
+    <p class="muted">Privacy and terms live at invoicejot.com/privacy and /terms.</p>
+  </main>
+  <script>
+    var state = { count: 0 };
+
+    function el(id) { return document.getElementById(id); }
+
+    function say(id, text, bad) {
+      var node = el(id);
+      node.hidden = !text;
+      node.textContent = text || '';
+      node.className = bad ? 'err' : 'muted';
+    }
+
+    function formatMoney(currency, amount) {
+      var n = Number(amount);
+      if (!isFinite(n)) n = 0;
+      return currency + ' ' + n.toFixed(2);
+    }
+
+    function renderPreview(data) {
+      var box = el('preview');
+      box.textContent = '';
+      state.count = data && data.invoices ? data.invoices.length : 0;
+      el('create').disabled = state.count === 0;
+      if (data && data.template) el('template').value = data.template;
+      if (data && data.businessName) {
+        el('intro').textContent = data.businessName + ' · select rows and create the invoice.';
+      }
+      if (!data || !data.invoices || !data.invoices.length) {
+        say('warn', (data && data.warnings && data.warnings[0]) || 'Select the invoice rows, then read them.', true);
+        return;
+      }
+      say('warn', (data.warnings || []).join(' '), Boolean(data.warnings && data.warnings.length));
+      data.invoices.forEach(function (inv) {
+        var card = document.createElement('div');
+        card.className = 'card';
+        var title = document.createElement('strong');
+        title.textContent = inv.clientName;
+        var meta = document.createElement('div');
+        meta.className = 'muted';
+        meta.textContent = inv.lineCount + (inv.lineCount === 1 ? ' line' : ' lines')
+          + ' · due ' + inv.dueDate
+          + ' · ' + formatMoney(data.currency, inv.total);
+        card.appendChild(title);
+        card.appendChild(meta);
+        box.appendChild(card);
+      });
+      var help = 'Optional. ';
+      if (data.hasLinkKey) help += 'Your link key is saved. The pay page is created on your Invoice Jot account.';
+      else help += 'Add a link key in Settings first. Your own payment URL, if you saved one, is still printed on the invoice.';
+      el('payHelp').textContent = help;
+    }
+
+    function addLink(parent, url, label) {
+      if (!url) return;
+      var a = document.createElement('a');
+      a.href = url;
+      a.target = '_blank';
+      a.rel = 'noopener';
+      a.textContent = label;
+      parent.appendChild(a);
+    }
+
+    function renderResults(payload) {
+      var box = el('results');
+      box.textContent = '';
+      (payload.results || []).forEach(function (row) {
+        var card = document.createElement('div');
+        card.className = 'result';
+        var title = document.createElement('strong');
+        title.textContent = row.invoiceNumber + ' · ' + row.clientName;
+        card.appendChild(title);
+        var links = document.createElement('div');
+        addLink(links, row.docUrl, 'Open Doc');
+        addLink(links, row.pdfUrl, 'Open PDF');
+        addLink(links, row.payUrl, 'Pay link');
+        card.appendChild(links);
+        if (row.payError) {
+          var err = document.createElement('p');
+          err.className = 'err';
+          err.textContent = row.payError;
+          card.appendChild(err);
+        }
+        box.appendChild(card);
+      });
+    }
+
+    function fail(err) {
+      say('warn', (err && err.message) || 'Something went wrong. Try the selection again.', true);
+    }
+
+    function readRows() {
+      say('warn', 'Reading the selection…', false);
+      google.script.run
+        .withSuccessHandler(function (data) { renderPreview(data); })
+        .withFailureHandler(fail)
+        .previewSelection();
+    }
+
+    el('read').addEventListener('click', readRows);
+    el('settings').addEventListener('click', function () {
+      google.script.run.showSettings();
+    });
+    el('sample').addEventListener('click', function () {
+      google.script.run
+        .withSuccessHandler(function () { readRows(); })
+        .withFailureHandler(fail)
+        .insertSample();
+    });
+    el('create').addEventListener('click', function () {
+      var button = el('create');
+      button.disabled = true;
+      button.textContent = 'Creating…';
+      say('warn', '', false);
+      var format = 'both';
+      var radios = document.querySelectorAll('input[name="format"]');
+      for (var i = 0; i < radios.length; i++) if (radios[i].checked) format = radios[i].value;
+      google.script.run
+        .withSuccessHandler(function (payload) {
+          button.disabled = false;
+          button.textContent = 'Create invoice';
+          renderResults(payload);
+          if (payload.warnings && payload.warnings.length) say('warn', payload.warnings.join(' '), false);
+        })
+        .withFailureHandler(function (err) {
+          button.disabled = state.count === 0;
+          button.textContent = 'Create invoice';
+          fail(err);
+        })
+        .createInvoices({
+          format: format,
+          template: el('template').value,
+          payLink: el('pay').checked,
+        });
+    });
+    readRows();
+  </script>
+</body>
+</html>

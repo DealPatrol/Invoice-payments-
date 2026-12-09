@@ -13,8 +13,9 @@ export default defineConfig([
     'coverage/**',
     'node_modules/**',
     'next-env.d.ts',
-    // Native iOS project (generated Capacitor assets) and the built mobile bundle.
+    // Native iOS project (generated Capacitor assets), the bundled offline shell and the built mobile bundle.
     'ios/**',
+    'ios-shell/**',
     'mobile/dist/**',
   ]),
 ]);

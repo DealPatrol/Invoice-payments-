@@ -1,0 +1,39 @@
+{
+  "timeZone": "America/Chicago",
+  "dependencies": {},
+  "exceptionLogging": "STACKDRIVER",
+  "runtimeVersion": "V8",
+  "oauthScopes": [
+    "https://www.googleapis.com/auth/spreadsheets.currentonly",
+    "https://www.googleapis.com/auth/drive.file",
+    "https://www.googleapis.com/auth/script.container.ui",
+    "https://www.googleapis.com/auth/script.external_request"
+  ],
+  "urlFetchWhitelist": [
+    "https://www.googleapis.com/",
+    "https://invoicejot.com/"
+  ],
+  "addOns": {
+    "common": {
+      "name": "Invoice Jot",
+      "logoUrl": "https://invoicejot.com/icons/icon-512.png",
+      "layoutProperties": {
+        "primaryColor": "#8C4A22",
+        "secondaryColor": "#1A1814"
+      },
+      "homepageTrigger": {
+        "runFunction": "onHomepage"
+      },
+      "openLinkUrlPrefixes": [
+        "https://invoicejot.com/",
+        "https://docs.google.com/",
+        "https://drive.google.com/"
+      ]
+    },
+    "sheets": {
+      "homepageTrigger": {
+        "runFunction": "onSheetsHomepage"
+      }
+    }
+  }
+}

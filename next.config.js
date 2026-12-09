@@ -3,6 +3,11 @@ const nextConfig = {
   typescript: {
     ignoreBuildErrors: false,
   },
+  async redirects() {
+    return [
+      { source: '/contact', destination: '/support', permanent: true },
+    ];
+  },
   async headers() {
     return [
       {

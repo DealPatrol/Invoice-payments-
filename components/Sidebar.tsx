@@ -3,8 +3,9 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import {
-  LayoutDashboard, FileText, CreditCard, Plus, Users, Globe, BarChart3, Settings, Bell, DollarSign, Palette, Wand2, Receipt, Briefcase, ClipboardList, BookOpen,
+  LayoutDashboard, FileText, CreditCard, Plus, Users, Globe, BarChart3, Settings, Bell, DollarSign, Palette, Wand2, Briefcase, ClipboardList, BookOpen,
 } from 'lucide-react';
+import { BrandMark } from './BrandMark';
 import { ThemeToggle } from './ThemeToggle';
 import { useIsNativeIos } from '@/lib/native/useIsNativeIos';
 
@@ -51,8 +52,8 @@ export function Sidebar() {
     <aside className="fixed left-0 top-0 z-40 flex h-screen w-64 flex-col bg-[var(--sidebar)] text-[var(--sidebar-text)]">
       <div className="px-5 pb-4 pt-6">
         <Link href="/dashboard" className="flex items-center gap-2.5">
-          <span className="grid h-8 w-8 place-items-center rounded-lg bg-[#8c4a22] text-[#fff8ef] shadow-lg shadow-black/30"><Receipt size={17} /></span>
-          <span className="font-serif text-[17px] font-bold tracking-tight text-white">Invoice <span className="text-[#d08a5c]">Laboratory</span></span>
+          <BrandMark size={32} className="shadow-lg shadow-black/30" />
+          <span className="font-serif text-[17px] font-bold tracking-tight text-white">Invoice <span className="text-[#d08a5c]">Jot</span></span>
         </Link>
       </div>
       <div className="px-4 pb-2">

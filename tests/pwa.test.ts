@@ -62,6 +62,8 @@ describe('iOS install hint', () => {
     expect(isAppChromePath('/dashboard')).toBe(true);
     expect(isAppChromePath('/')).toBe(false);
     expect(isAppChromePath('/login')).toBe(false);
+    expect(isAppChromePath('/support')).toBe(false);
+    expect(isAppChromePath('/sheets')).toBe(false);
     expect(isAppChromePath('/studio', '?print=1')).toBe(false);
   });
 });
@@ -75,8 +77,8 @@ describe('web app manifest', () => {
     expect(manifest.start_url).toBe('/');
     expect(manifest.scope).toBe('/');
     expect(manifest.display).toBe('standalone');
-    expect(manifest.background_color).toBe('#f6f4ef');
-    expect(manifest.theme_color).toBe('#1f6f5c');
+    expect(manifest.background_color).toBe('#f3efe6');
+    expect(manifest.theme_color).toBe('#8c4a22');
     const icons = manifest.icons as Array<{ src: string; sizes: string; type: string; purpose: string }>;
     expect(icons).toEqual(
       expect.arrayContaining([

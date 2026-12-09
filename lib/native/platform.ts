@@ -35,5 +35,6 @@ export const NATIVE_FLAG_SCRIPT = `try{if(/\\b${NATIVE_UA_TOKEN}\\/\\d/.test(nav
 export function nativeRedirectFor(pathname: string): string | null {
   if (pathname === '/' || pathname === '/welcome') return '/dashboard';
   if (pathname === '/pricing') return '/ios/upgrade';
+  if (pathname.startsWith('/billing/')) return '/dashboard';
   return null;
 }

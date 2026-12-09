@@ -34,6 +34,7 @@ model User {
   changeOrders         ChangeOrder[]
   sitePhotos           SitePhoto[]
   appleSubscriptions   AppleSubscription[]
+  sheetsLinks          SheetsLink[]
 }
 
 model Client {
@@ -385,4 +386,25 @@ model AppleSubscription {
   updatedAt             DateTime  @updatedAt
 
   @@index([userId])
+}
+
+/// Secret the Google Sheets add-on uses to create a pay link. Only the hash is stored.
+model SheetsLink {
+  id        String    @id @default(cuid())
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tokenHash String    @unique
+  lastFour  String
+  createdAt DateTime  @default(now())
+  revokedAt DateTime?
+
+  @@index([userId])
+}
+
+/// Addresses waiting for the Google Sheets add-on Marketplace install link.
+model SheetsWaitlist {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  source    String   @default("sheets")
+  createdAt DateTime @default(now())
 }

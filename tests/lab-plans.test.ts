@@ -16,11 +16,11 @@ describe('Invoice Jot plans', () => {
     expect(foundingPilotLink()).toBe(`${PLAN_LINKS.pro}?prefilled_promo_code=ALFOUNDING`);
   });
 
-  it('requires a card for the Pro trial and keeps the 14-day free trial', () => {
+  it('needs no card for the 14-day Pro trial', () => {
     const pro = LAB_PLANS.find((p) => p.id === 'pro');
     expect(pro?.cta).toBe('Try Pro free for 14 days');
-    expect(pro?.note).toMatch(/card required/i);
-    expect(pro?.note).not.toMatch(/no card needed/i);
+    expect(pro?.note).toMatch(/no card needed/i);
+    expect(pro?.note).not.toMatch(/card required/i);
   });
 });
 

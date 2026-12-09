@@ -15,7 +15,7 @@ export default function PrivacyPage() {
       <main className="wrap" style={{ maxWidth: 760, padding: '48px 24px 72px' }}>
         <div className="eyebrow">Legal</div>
         <h1 style={{ fontSize: 40, margin: '8px 0 6px' }}>Privacy Policy</h1>
-        <p className="fine">Last updated {LEGAL_UPDATED}. Applies to invoice-payments-two.vercel.app, the Invoice Jot iPhone app, and the Invoice Jot Google Sheets add-on.</p>
+        <p className="fine">Last updated {LEGAL_UPDATED}. Applies to invoicejot.com (also served at invoice-payments-two.vercel.app), the Invoice Jot iPhone app, and the Invoice Jot Google Sheets add-on.</p>
 
         <h2 style={{ fontSize: 24, marginTop: 32 }}>What we collect</h2>
         <ul>

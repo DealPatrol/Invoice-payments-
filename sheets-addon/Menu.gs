@@ -6,7 +6,7 @@
  * @OnlyCurrentDoc
  */
 
-var INVOICE_JOT_ORIGIN = 'https://invoice-payments-two.vercel.app';
+var INVOICE_JOT_ORIGIN = 'https://invoicejot.com';
 
 var SETTINGS_DEFAULTS = {
   businessName: '',

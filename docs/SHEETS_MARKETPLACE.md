@@ -1,14 +1,14 @@
 # Invoice Jot for Google Sheets — listing copy and how to publish
 
-This repository is Invoice Jot, the app at `https://invoice-payments-two.vercel.app`. Older notes in the repo still say InvoiceOS or Invoice Laboratory. The add-on uses the live name, Invoice Jot.
+This repository is Invoice Jot, the app at `https://invoicejot.com`. Older notes in the repo still say InvoiceOS or Invoice Laboratory. The add-on uses the live name, Invoice Jot.
 
 The add-on source is in `/sheets-addon` (Apps Script, with clasp). Nothing in this change publishes the listing, submits OAuth verification, or changes plan prices or Stripe settings. Cole does those steps below, by hand, when he is ready.
 
 Public pages reviewers will open:
 
-- Listing homepage: `https://invoice-payments-two.vercel.app/sheets`
-- Privacy policy: `https://invoice-payments-two.vercel.app/privacy#sheets`
-- Terms of use: `https://invoice-payments-two.vercel.app/terms#sheets`
+- Listing homepage: `https://invoicejot.com/sheets`
+- Privacy policy: `https://invoicejot.com/privacy#sheets`
+- Terms of use: `https://invoicejot.com/terms#sheets`
 
 Until a domain Cole owns is attached, use those URLs. Google will not let you verify `vercel.app` as an authorized domain. Before you submit OAuth verification, point a domain you control (the notes in `docs/LEADER_PLAYBOOK.md` name invoicejot.com) at this app and use that host for the homepage, privacy policy, and terms. The paths stay `/sheets`, `/privacy#sheets`, and `/terms#sheets`.
 
@@ -65,8 +65,8 @@ What it does not do
 
 Invoice Jot is built for people who already keep job lines in a sheet and want a clean invoice without retyping them. Prices on the Invoice Jot website are separate. This add-on is free.
 
-Privacy: https://invoice-payments-two.vercel.app/privacy#sheets
-Terms: https://invoice-payments-two.vercel.app/terms#sheets
+Privacy: https://invoicejot.com/privacy#sheets
+Terms: https://invoicejot.com/terms#sheets
 ```
 
 If review flags the words “Google Doc” or “Drive” as trademarks, change those lines to “a document” and “your Drive folder” and resubmit. Keep the application name as Invoice Jot.
@@ -77,10 +77,10 @@ If review flags the words “Google Doc” or “Drive” as trademarks, change 
 | Pricing | Free |
 | Region | All regions, unless you want to start with the United States only |
 | Language | English |
-| Homepage | `https://invoice-payments-two.vercel.app/sheets` (or your own domain + `/sheets`) |
+| Homepage | `https://invoicejot.com/sheets` (your own domain, verified in Search Console) |
 | Support email | The address you actually read. Also set `NEXT_PUBLIC_SUPPORT_EMAIL` on Vercel. |
-| Privacy | `https://invoice-payments-two.vercel.app/privacy#sheets` |
-| Terms | `https://invoice-payments-two.vercel.app/terms#sheets` |
+| Privacy | `https://invoicejot.com/privacy#sheets` |
+| Terms | `https://invoicejot.com/terms#sheets` |
 
 Graphic assets you still have to make from a real run of the add-on (this repo cannot screenshot the Sheets UI):
 

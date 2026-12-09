@@ -11,12 +11,12 @@
   ],
   "urlFetchWhitelist": [
     "https://www.googleapis.com/",
-    "https://invoice-payments-two.vercel.app/"
+    "https://invoicejot.com/"
   ],
   "addOns": {
     "common": {
       "name": "Invoice Jot",
-      "logoUrl": "https://invoice-payments-two.vercel.app/icons/icon-512.png",
+      "logoUrl": "https://invoicejot.com/icons/icon-512.png",
       "layoutProperties": {
         "primaryColor": "#8C4A22",
         "secondaryColor": "#1A1814"
@@ -25,7 +25,7 @@
         "runFunction": "onHomepage"
       },
       "openLinkUrlPrefixes": [
-        "https://invoice-payments-two.vercel.app/",
+        "https://invoicejot.com/",
         "https://docs.google.com/",
         "https://drive.google.com/"
       ]

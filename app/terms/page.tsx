@@ -3,10 +3,12 @@ import Link from 'next/link';
 import { SiteShell } from '@/components/marketing/SiteChrome';
 import { LEGAL_UPDATED, supportEmail } from '@/lib/legal';
 import { APPLE_STANDARD_EULA_URL } from '@/lib/native/iap';
+import { SITE_URL } from '@/lib/seo/site';
 
 export const metadata: Metadata = {
   title: 'Terms of Use | Invoice Jot',
   description: 'Terms for using Invoice Jot on the web and on iPhone.',
+  alternates: { canonical: `${SITE_URL}/terms` },
 };
 
 export default function TermsPage() {

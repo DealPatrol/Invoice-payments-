@@ -8,8 +8,8 @@ import { tradeBySlug } from '@/lib/seo/trades';
 import { INVOICE_HOWTO_STEPS, SITE_URL, faqJsonLd, howToJsonLd, softwareAppJsonLd } from '@/lib/seo/site';
 
 export const metadata: Metadata = {
-  title: 'Free Invoice Generator: Make a PDF Invoice, No Sign-Up | Invoice Jot',
-  description: 'Create a professional invoice or estimate PDF in your browser. Free, no account, nothing uploaded. Add line items, tax and a payment link, then download.',
+  title: 'Free Invoice Generator: PDF Invoice, No Sign-Up | Invoice Jot',
+  description: 'Create an invoice or estimate PDF in your browser. Free, no account, nothing uploaded. Add line items, tax and a payment link, then download.',
   alternates: { canonical: `${SITE_URL}/free-invoice-generator` },
 };
 

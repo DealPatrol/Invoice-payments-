@@ -6,8 +6,8 @@ import { AppCta } from '@/components/seo/AppCta';
 import { SITE_URL, faqJsonLd, softwareAppJsonLd } from '@/lib/seo/site';
 
 export const metadata: Metadata = {
-  title: 'Best Invoice App for Small Business? Invoice Jot Compared | Invoice Jot',
-  description: 'How Invoice Jot compares with subscription invoice apps, payment-processor invoicing, accounting suites and spreadsheet templates: account, offline use, pricing and getting paid.',
+  title: 'Invoice Jot Compared With Other Invoice Apps',
+  description: 'How Invoice Jot compares with subscription invoice apps, payment-processor invoicing, accounting suites and spreadsheets: account, offline use and pricing.',
   alternates: { canonical: `${SITE_URL}/compare` },
 };
 

@@ -9,8 +9,8 @@ import { FREE_INVOICE_SENDS } from '../../mobile/src/lib/gate';
 import { monthlyPlanNote, perMonthLabel, weeklyPerMonthLabel, yearlyPlanNote } from '../../mobile/src/lib/pricing';
 
 export const metadata: Metadata = {
-  title: 'Invoice Jot Pricing: Free to Start, Pro $4.99/week, $9.99/month or $59.99/year',
-  description: `Invoice Jot is free for drafts, estimates, receipts and your first ${FREE_INVOICE_SENDS} sent invoices. Pro removes the limit: $4.99/week, $9.99/month or $59.99/year, billed by Apple, no trial, cancel any time.`,
+  title: 'Invoice Jot iPhone App Pricing: Free, Pro from $4.99/week',
+  description: `Invoice Jot is free for drafts, estimates, receipts and your first ${FREE_INVOICE_SENDS} sent invoices. Pro removes the limit: $4.99/week, $9.99/month or $59.99/year, billed by Apple, no trial.`,
   alternates: { canonical: `${SITE_URL}/plans` },
 };
 

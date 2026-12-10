@@ -18,7 +18,7 @@ export async function generateMetadata({ params }: { params: Promise<{ trade: st
   const tr = tradeBySlug(trade);
   if (!tr) return {};
   const title = `Free ${tr.name} Invoice Template (PDF) | Invoice Jot`;
-  const description = `Free ${tr.name.toLowerCase()} invoice template with sample line items for ${tr.pros}. Fill it in on the web with no sign-up, or send it from your iPhone with Invoice Jot.`;
+  const description = `Free ${tr.name.toLowerCase()} invoice template with sample line items for ${tr.pros}. Fill it in on the web with no sign-up, or send it from your iPhone.`;
   return { title, description, alternates: { canonical: `${SITE_URL}/templates/${tr.slug}` }, openGraph: { title, description, url: `${SITE_URL}/templates/${tr.slug}`, type: 'article' } };
 }
 

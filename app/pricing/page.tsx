@@ -3,10 +3,12 @@ import Link from 'next/link';
 import { SiteShell } from '@/components/marketing/SiteChrome';
 import { PricingCards } from '@/components/marketing/PricingCards';
 import { foundingPilotLink } from '@/lib/config';
+import { SITE_URL } from '@/lib/seo/site';
 
 export const metadata: Metadata = {
   title: 'Pricing | Invoice Jot',
   description: 'Free, Solo $19/mo and Pro $29/mo. Try Pro free for 14 days. No card needed. Cancel anytime.',
+  alternates: { canonical: `${SITE_URL}/pricing` },
 };
 
 export default function PricingPage() {

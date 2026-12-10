@@ -2,10 +2,12 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { SiteShell } from '@/components/marketing/SiteChrome';
 import { LEGAL_UPDATED, supportEmail } from '@/lib/legal';
+import { SITE_URL } from '@/lib/seo/site';
 
 export const metadata: Metadata = {
   title: 'Privacy Policy | Invoice Jot',
   description: 'What Invoice Jot collects, why, who processes it, and how to delete it.',
+  alternates: { canonical: `${SITE_URL}/privacy` },
 };
 
 export default function PrivacyPage() {

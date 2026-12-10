@@ -5,8 +5,8 @@ import { AppCta } from '@/components/seo/AppCta';
 import { SITE_URL } from '@/lib/seo/site';
 
 export const metadata: Metadata = {
-  title: 'Invoicing Glossary: Net 30, Deposits, Estimates & More | Invoice Jot',
-  description: 'Plain-English definitions of invoicing terms for small businesses: Net 30, due on receipt, deposit, retainer, progress billing, change order, line item, sales tax and more.',
+  title: 'Invoicing Glossary: Net 30, Deposits, Estimates | Invoice Jot',
+  description: 'Plain-English definitions of invoicing terms for small businesses: Net 30, due on receipt, deposit, retainer, progress billing, change order and more.',
   alternates: { canonical: `${SITE_URL}/glossary` },
 };
 

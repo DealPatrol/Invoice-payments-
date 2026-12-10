@@ -4,10 +4,12 @@ import { SiteShell } from '@/components/marketing/SiteChrome';
 import { FOUNDING_PROMO_CODE, LAB_PLANS } from '@/lib/config';
 import { TRIAL_DAYS } from '@/lib/lab-plan';
 import { supportEmail } from '@/lib/legal';
+import { SITE_URL } from '@/lib/seo/site';
 
 export const metadata: Metadata = {
   title: 'Support | Invoice Jot',
   description: 'FAQ, how Invoice Jot billing and the free Pro trial work, and how to email support.',
+  alternates: { canonical: `${SITE_URL}/support` },
 };
 
 export default function SupportPage() {

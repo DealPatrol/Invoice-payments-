@@ -3,11 +3,13 @@ import Link from 'next/link';
 import { SiteShell } from '@/components/marketing/SiteChrome';
 import { PricingCards } from '@/components/marketing/PricingCards';
 import { foundingPilotLink } from '@/lib/config';
+import { SITE_URL } from '@/lib/seo/site';
 
 export const metadata: Metadata = {
   title: 'Invoice Jot | Photo estimates priced from your own book',
   description:
-    'Snap the job, talk or type what it needs, and send an itemized estimate priced from your own price book. One tap to invoice. Built in Gadsden for Alabama trades.',
+    'Snap the job, talk or type what it needs, and send an itemized estimate priced from your own price book. One tap to invoice.',
+  alternates: { canonical: `${SITE_URL}/` },
 };
 
 const LAYOUTS = [
@@ -123,7 +125,7 @@ export default function HomePage() {
         </section>
 
         <section className="closing" id="pilot">
-          <div className="eyebrow">Built in Gadsden for Alabama trades</div>
+          <div className="eyebrow">Built in Hanceville, Alabama for the trades</div>
           <h2>Price the job before you leave the driveway.</h2>
           <p className="muted">Founding pilot for the first 25 shops: Pro at $19/mo for your first 12 months.</p>
           <div className="cta-row" style={{ justifyContent: 'center' }}>

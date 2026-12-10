@@ -29,6 +29,8 @@ export default function TermsPage() {
         <p>The Sheets add-on is free. It makes an invoice file in your own Google Drive from rows you select. You are responsible for the amounts, for reviewing the file before you send it, and for having a basis to use your clients&apos; names and emails that are already in the sheet. Google&apos;s terms also apply to Sheets and Drive.</p>
         <p>A pay link is optional. When you turn it on, Invoice Jot creates an invoice on your account and marks it sent so the pay page works. Your web plan and prices do not change because you used the add-on. The waitlist on the Sheets page is a request for the install link, not a purchase.</p>
         <p>We can change or discontinue the add-on. Files already in your Drive stay yours.</p>
+        <h2 style={{ fontSize: 24, marginTop: 32 }}>Text messages</h2>
+        <p>Invoice and payment texts are optional. You may send them only to customers who agreed to receive them. Message frequency varies (about 1 to 4 messages per invoice). <b>Message and data rates may apply. Reply STOP to opt out. Reply HELP for help.</b> Carriers are not liable for delayed or undelivered messages. Consent is not a condition of paying an invoice. US texts require your sending number to be registered (A2P 10DLC for a local number, or toll-free verification for a toll-free number) before carriers will deliver them.</p>
         <h2 style={{ fontSize: 24, marginTop: 32 }}>Your account</h2>
         <p>Keep your password private. You can delete your account at any time in Settings. See the <Link href="/privacy">Privacy Policy</Link> for how data is handled.</p>
         <p>Contact: <a href={`mailto:${email}`}>{email}</a>, or the <Link href="/support">support page</Link>.</p>

@@ -34,6 +34,7 @@ export default function PrivacyPage() {
           <li>Stripe processes web subscriptions and, if you turn it on, your clients&apos; online invoice payments.</li>
           <li>Apple processes App Store subscriptions bought in the iPhone app.</li>
           <li>Resend or AgentMail deliver invoice and reminder emails you choose to send.</li>
+          <li>Twilio delivers invoice and payment texts only when texting is turned on and the customer has agreed. Mobile numbers and opt-out status are not sold or shared with third parties for their marketing.</li>
           <li>Anthropic analyzes job-site photos you submit to draft a photo estimate; photos are sent only when you request an estimate. If enabled, Replicate renders an optional finished-job preview image.</li>
         </ul>
 
@@ -46,6 +47,9 @@ export default function PrivacyPage() {
         <p>Invoice Jot&apos;s servers do not receive the spreadsheet. They receive an invoice (client, email, line items, amounts, tax, due date) only if you paste a link key from Settings and check the pay-link box. That key can create invoices on your account. It cannot see a card number or change your plan. You can revoke it in Settings.</p>
         <p>If you join the waitlist on <Link href="/sheets">the Sheets page</Link>, we store that email address so we can send the Marketplace install link. We do not sell it or use it for ads. Ask us to delete it with the contact below.</p>
         <p>Invoice Jot&apos;s use of information received from Google APIs adheres to the <a href="https://developers.google.com/terms/api-services-user-data-policy">Google API Services User Data Policy</a>, including the Limited Use requirements. We use that data to make the invoice you requested, not for advertising, and not to sell.</p>
+
+        <h2 style={{ fontSize: 24, marginTop: 32 }}>Text messages</h2>
+        <p>If you text a pay link, we store the mobile number, the fact that you confirmed the customer agreed, and the time. Customers can reply STOP to opt out or HELP for help. We keep the opt-out even if you delete your account, so that number is not texted again. Message frequency varies, about 1 to 4 texts per invoice. Message and data rates may apply. Consent is not required to pay an invoice.</p>
 
         <h2 style={{ fontSize: 24, marginTop: 32 }}>Your clients</h2>
         <p>Clients who open an invoice, estimate or portal link you send see only the documents you shared with them. You are responsible for having a basis to store your clients&apos; contact details.</p>

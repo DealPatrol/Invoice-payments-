@@ -33,8 +33,11 @@ model User {
   estimates            Estimate[]
   changeOrders         ChangeOrder[]
   sitePhotos           SitePhoto[]
+  timezone             String?
   appleSubscriptions   AppleSubscription[]
   sheetsLinks          SheetsLink[]
+  smsConsents          SmsConsent[]
+  smsMessages          SmsMessage[]
 }
 
 model Client {
@@ -48,6 +51,7 @@ model Client {
   taxId       String?
   address     String?
   phone       String?
+  timezone    String?
   totalBilled Float     @default(0)
   totalPaid   Float     @default(0)
   createdAt   DateTime  @default(now())
@@ -55,6 +59,7 @@ model Client {
   invoices     Invoice[]
   jobs         Job[]
   estimates    Estimate[]
+  smsConsents  SmsConsent[]
 
   @@unique([userId, email])
   @@index([userId])
@@ -93,6 +98,8 @@ model Invoice {
   reminderLogs      ReminderLog[]
   convertedFrom     Estimate?      @relation("EstimateConversion")
   changeOrder       ChangeOrder?   @relation("ChangeOrderInvoice")
+  smsMessages       SmsMessage[]
+  smsReminders      SmsReminder[]
 
   @@index([userId])
   @@index([clientId])
@@ -407,4 +414,67 @@ model SheetsWaitlist {
   email     String   @unique
   source    String   @default("sheets")
   createdAt DateTime @default(now())
+}
+
+/// Recorded SMS consent for invoice and payment texts. One row per shop and phone.
+model SmsConsent {
+  id          String    @id @default(cuid())
+  userId      String
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  clientId    String?
+  client      Client?   @relation(fields: [clientId], references: [id], onDelete: SetNull)
+  phone       String
+  optedIn     Boolean   @default(false)
+  optedOut    Boolean   @default(false)
+  method      String
+  consentText String
+  source      String
+  consentedAt DateTime?
+  optedOutAt  DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@unique([userId, phone])
+  @@index([phone])
+  @@index([userId])
+}
+
+/// Platform do-not-text list. STOP applies to every shop and is kept after an account is deleted.
+model SmsSuppression {
+  phone      String   @id
+  reason     String
+  optedOutAt DateTime @default(now())
+}
+
+/// Audit log of outbound and inbound SMS. Opt-out rows may have no user.
+model SmsMessage {
+  id        String   @id @default(cuid())
+  userId    String?
+  user      User?    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  invoiceId String?
+  invoice   Invoice? @relation(fields: [invoiceId], references: [id], onDelete: SetNull)
+  phone     String
+  direction String
+  body      String
+  kind      String
+  status    String
+  reason    String?
+  twilioSid String?
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+  @@index([invoiceId])
+  @@index([phone])
+}
+
+/// One row per overdue-reminder slot so a nudge is not sent twice.
+model SmsReminder {
+  id        String   @id @default(cuid())
+  invoiceId String
+  invoice   Invoice  @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+  offset    Int
+  sentAt    DateTime @default(now())
+
+  @@unique([invoiceId, offset])
+  @@index([invoiceId])
 }

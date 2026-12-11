@@ -26,7 +26,7 @@ describe('SEO / AEO content', () => {
 
   it('sitemap lists every public page and template', () => {
     const urls = sitemap().map((e) => e.url);
-    for (const p of ['/free-invoice-generator', '/templates', '/compare', '/glossary', '/support', '/privacy', '/terms']) expect(urls.some((u) => u.endsWith(p))).toBe(true);
+    for (const p of ['/free-invoice-generator', '/templates', '/compare', '/glossary', '/support', '/privacy', '/terms', '/books', '/schedule-c-categories', '/quickbooks-alternative-for-self-employed']) expect(urls.some((u) => u.endsWith(p))).toBe(true);
     for (const t of TRADES) expect(urls).toContain(`https://invoicejot.com/templates/${t.slug}`);
   });
 

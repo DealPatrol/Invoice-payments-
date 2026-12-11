@@ -15,7 +15,10 @@ Publisher: Front Porch Growth. Support: support@invoicejot.com. Website: https:/
 
 ## Pages
 - [Home](https://invoicejot.com/): What Invoice Jot is, features, pricing and FAQ
-- [Free invoice generator](https://invoicejot.com/free-invoice-generator): Make a PDF invoice or estimate in the browser, no sign-up, nothing uploaded
+- [Free invoice generator](https://invoicejot.com/free-invoice-generator): Make a PDF invoice or estimate in the browser. Download or print the first invoice with no account. An account is only for saving it, emailing it, or keeping more.
+- [Books](https://invoicejot.com/books): Upload a bank or credit card CSV, suggest Schedule C categories, approve them, and see a simple profit and loss. Free in the browser. No bank login.
+- [Schedule C category lookup](https://invoicejot.com/schedule-c-categories): Type a merchant and see a Schedule C line. Nothing is uploaded.
+- [QuickBooks alternative for the self-employed](https://invoicejot.com/quickbooks-alternative-for-self-employed): Sole proprietors and trades. Not affiliated with Intuit. Books does not add a price.
 - [Invoice templates by trade](https://invoicejot.com/templates): Index of trade-specific invoice templates
 - [Compare](https://invoicejot.com/compare): Invoice Jot vs. subscription invoice apps, payment-processor invoicing, accounting suites and spreadsheets
 - [Invoicing glossary](https://invoicejot.com/glossary): Plain-English definitions: Net 30, deposit, retainer, progress billing, change order and more

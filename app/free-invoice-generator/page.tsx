@@ -15,7 +15,8 @@ export const metadata: Metadata = {
 
 const FAQS = [
   { q: 'Is the invoice generator really free?', a: 'Yes. There is no account, no trial and no watermark beyond a small “Made with Invoice Jot” line at the bottom of the PDF.' },
-  { q: 'Is my data uploaded anywhere?', a: 'No. The PDF is created in your browser and the draft is saved only in this browser’s local storage.' },
+  { q: 'Is my data uploaded anywhere?', a: 'The PDF is created in your browser and the draft is saved only in this browser’s local storage. It is uploaded only if you sign in and choose Save to my account.' },
+  { q: 'When do I need an account?', a: 'Never for the first invoice. Download or print it with no account. Create an account only to save it to Invoice Jot, email it to a client, or keep more invoices.' },
   { q: 'Can I add a payment link?', a: 'Yes. Paste your own Stripe, Square, PayPal or Venmo link and it prints as a tappable “Pay online” link on the PDF. Clients pay you directly.' },
   { q: 'How do I invoice from my phone?', a: 'Use the Invoice Jot iPhone app. It saves clients and items, converts estimates to invoices, tracks who has paid, and works offline.' },
 ];

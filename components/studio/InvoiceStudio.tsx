@@ -25,6 +25,7 @@ import {
   advanceDate, amountDue, convertEstimate, displayStatus, generateDueRecurring, invoicesToCSV, recordPayment, reminderDraft, removePayment,
 } from '@/lib/studio-ops';
 import { isNativeIos } from '@/lib/native/platform';
+import { guestInvoiceBlock, guestSignupHref, type GuestBlock } from '@/lib/guest-invoice';
 
 type Tab = 'dashboard' | 'edit' | 'invoices' | 'estimates' | 'clients' | 'items' | 'work' | 'tax' | 'profile';
 
@@ -120,6 +121,7 @@ export function InvoiceStudio() {
   const today = todayISO();
   // Cloud sync: 'local' = no DB configured, 'signedout' = DB but no session, 'on' = synced to account.
   const [cloud, setCloud] = useState<'checking' | 'local' | 'signedout' | 'on'>('checking');
+  const [guestAsk, setGuestAsk] = useState<GuestBlock | null>(null);
   const skipPush = useRef(true);
   const pushTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -340,7 +342,21 @@ export function InvoiceStudio() {
     return p;
   };
 
+  const stopGuest = (action: 'save-new' | 'send' | 'cloud') => {
+    const reason = guestInvoiceBlock({
+      signedIn: cloud === 'on',
+      accountsAvailable: cloud === 'signedout' || cloud === 'on',
+      savedInvoiceCount: invoices.filter((invoice) => invoice.kind === 'invoice').length,
+      action,
+    });
+    if (!reason) return false;
+    setGuestAsk(reason);
+    return true;
+  };
+
   const saveDraft = () => {
+    const isNewInvoice = draft.kind === 'invoice' && !invoices.some((invoice) => invoice.id === draft.id);
+    if (isNewInvoice && stopGuest('save-new')) return;
     let inv = draft;
     // Auto-add the customer to the client list.
     if (inv.customer.name.trim() && !inv.clientId) {
@@ -358,6 +374,7 @@ export function InvoiceStudio() {
   };
 
   const startNew = (kind: DocKind = 'invoice', client?: StudioClient) => {
+    if (kind === 'invoice' && stopGuest('save-new')) return;
     releaseDraftWork(draft, invoices, extras);
     const inv = { ...newInvoice(profile, kind), brandId: extras.activeBrandId };
     if (client) { inv.customer = { name: client.name, company: client.company, email: client.email, phone: client.phone, address: client.address }; inv.clientId = client.id; }
@@ -366,6 +383,7 @@ export function InvoiceStudio() {
   };
 
   const duplicate = (inv: StudioInvoice) => {
+    if (inv.kind === 'invoice' && stopGuest('save-new')) return;
     const fresh = newInvoice(profile, inv.kind);
     setDraft({ ...inv, id: fresh.id, number: fresh.number, status: 'draft', estimateStatus: 'draft', issueDate: fresh.issueDate,
       dueDate: addDays(fresh.issueDate, inv.termsDays), amountPaid: 0, payments: [], recurring: null, sentAt: '', remindersSent: [], shareToken: '', clientResponse: undefined,
@@ -385,6 +403,7 @@ export function InvoiceStudio() {
   };
 
   const convert = (est: StudioInvoice) => {
+    if (stopGuest('save-new')) return;
     const inv = convertEstimate(est, profile, today);
     const { next } = commit({ ...est, estimateStatus: 'converted', convertedToId: inv.id });
     commit(inv, next);
@@ -425,7 +444,10 @@ export function InvoiceStudio() {
   };
 
   const sendEmail = async (inv = draft) => {
-    if (cloud !== 'on') return flash('Sign in to send email');
+    if (cloud !== 'on') {
+      if (stopGuest('send')) return;
+      return flash('Sign in to send email');
+    }
     if (!confirm(`Email ${inv.number} to ${inv.customer.email || '(no email)'}?`)) return;
     await pushNow();
     const res = await fetch('/api/studio/send', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: inv.id }) });
@@ -555,7 +577,7 @@ export function InvoiceStudio() {
             <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-semibold ${cloud === 'on' ? 'bg-[var(--success-soft)] text-[var(--success)]' : 'bg-[var(--surface-high)] text-[var(--text-muted)]'}`}>
               {cloud === 'on' ? <><Cloud size={12} />Synced to account</> : <><CloudOff size={12} />{cloud === 'signedout' ? 'Not signed in — this device only' : 'This device only'}</>}
             </span></h1>
-          <p className="mt-1 text-sm text-[var(--text-muted)]">Invoices, estimates, clients and payments for any business.{cloud === 'on' ? ' Saved to your account and this device.' : cloud === 'signedout' ? <> <a className="underline" href="/login?callbackUrl=/studio">Sign in</a> to sync across devices and send secure client links.</> : ' Saved on this device — back up anytime.'}</p>
+          <p className="mt-1 text-sm text-[var(--text-muted)]">Invoices, estimates, clients and payments for any business.{cloud === 'on' ? ' Saved to your account and this device.' : cloud === 'signedout' ? <> Download or print with no account. <a className="underline" href={guestSignupHref('/studio')}>Create a free account</a> to save it, email it, or keep more invoices.</> : ' Saved on this device — back up anytime.'}</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <BrandSwitcher extras={extras} onSwitch={(b) => switchBrand(b.id)} onAdd={addBrand} />
@@ -915,6 +937,23 @@ export function InvoiceStudio() {
               <a className={btn} href={`mailto:${encodeURIComponent(reminder.to)}?subject=${encodeURIComponent(reminder.subject)}&body=${encodeURIComponent(reminder.body)}`}>Open in my email app</a>
             </div>
             {draft.remindersSent.length > 0 && <p className="mt-2 text-xs text-[var(--text-muted)]">Reminders logged: {draft.remindersSent.map(formatDate).join(', ')}</p>}
+          </div>
+        </div>
+      )}
+
+      {guestAsk && (
+        <div className="no-print fixed inset-0 z-50 grid place-items-center bg-black/60 p-4" onClick={() => setGuestAsk(null)}>
+          <div className={card + ' w-full max-w-md'} role="dialog" aria-label="Create a free account" onClick={(e) => e.stopPropagation()}>
+            <h2 className="mb-2 font-bold text-[var(--text)]">Create a free account</h2>
+            <p className="text-sm text-[var(--text-muted)]">
+              {guestAsk === 'another' && 'Download or print this invoice with no account. An account is how you keep more than one.'}
+              {guestAsk === 'send' && 'Download or print with no account. An account is how you email it. Nothing is emailed from this prompt.'}
+              {guestAsk === 'cloud' && 'This invoice can stay on this device. An account saves it with Invoice Jot.'}
+            </p>
+            <div className="mt-4 flex flex-wrap gap-2">
+              <a className={btnPrimary} href={guestSignupHref('/studio')}>Create a free account</a>
+              <button className={btn} type="button" onClick={() => setGuestAsk(null)}>Not now</button>
+            </div>
           </div>
         </div>
       )}

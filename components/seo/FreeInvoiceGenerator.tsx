@@ -1,14 +1,16 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { buildDocPdf, pdfFileName } from '@/mobile/src/lib/pdf';
 import { docTotals } from '@/mobile/src/lib/calc';
 import { DEFAULT_BUSINESS, createDoc, emptyDatabase } from '@/mobile/src/lib/db';
 import { addDays, todayISO } from '@/mobile/src/lib/util';
 import type { Business, Doc, DocKind } from '@/mobile/src/lib/types';
 import type { TradeLine } from '@/lib/seo/trades';
+import { guestInvoiceBlock, guestSignupHref, type GuestBlock } from '@/lib/guest-invoice';
 
 const KEY = 'invoicejot:web-generator';
+const KEPT = 'invoicejot:web-generator:kept';
 const FOOTER = 'Made with Invoice Jot · invoicejot.com';
 
 interface Line {
@@ -53,6 +55,12 @@ const num = (v: string) => (Number.isFinite(parseFloat(v)) ? parseFloat(v) : 0);
 export function FreeInvoiceGenerator({ sample }: { sample: TradeLine[] | null }) {
   const [s, setS] = useState<State>(() => initial(sample));
   const [loaded, setLoaded] = useState(false);
+  const [kept, setKept] = useState(false);
+  const [signedIn, setSignedIn] = useState<boolean | null>(null);
+  const [guestAsk, setGuestAsk] = useState<GuestBlock | null>(null);
+  const [notice, setNotice] = useState('');
+  const [saving, setSaving] = useState(false);
+  const printFrame = useRef<HTMLIFrameElement>(null);
 
   useEffect(() => {
     try {
@@ -64,8 +72,22 @@ export function FreeInvoiceGenerator({ sample }: { sample: TradeLine[] | null })
     } catch {
       /* ignore */
     }
+    try {
+      setKept(localStorage.getItem(KEPT) === '1');
+    } catch {
+      /* ignore */
+    }
     setLoaded(true);
   }, [sample]);
+
+  useEffect(() => {
+    let live = true;
+    fetch('/api/auth/session')
+      .then((res) => (res.ok ? res.json() : null))
+      .then((session) => { if (live) setSignedIn(Boolean(session?.user)); })
+      .catch(() => { if (live) setSignedIn(false); });
+    return () => { live = false; };
+  }, []);
 
   useEffect(() => {
     if (!loaded) return;
@@ -92,9 +114,95 @@ export function FreeInvoiceGenerator({ sample }: { sample: TradeLine[] | null })
   const totals = docTotals(doc);
   const business: Business = { ...DEFAULT_BUSINESS, ...s.business };
 
+  const markKept = () => {
+    try { localStorage.setItem(KEPT, '1'); } catch { /* ignore */ }
+    setKept(true);
+  };
+
+  const makePdf = () => buildDocPdf({ doc, business, footer: FOOTER, pro: false });
+
   const download = () => {
-    const pdf = buildDocPdf({ doc, business, footer: FOOTER, pro: false });
-    pdf.save(pdfFileName(doc));
+    makePdf().save(pdfFileName(doc));
+    markKept();
+  };
+
+  const printPdf = () => {
+    const pdf = makePdf();
+    const url = URL.createObjectURL(pdf.output('blob'));
+    const frame = printFrame.current;
+    if (!frame) {
+      pdf.save(pdfFileName(doc));
+      markKept();
+      return;
+    }
+    frame.onload = () => {
+      frame.contentWindow?.focus();
+      frame.contentWindow?.print();
+    };
+    frame.src = url;
+    markKept();
+  };
+
+  const gate = (action: 'save-new' | 'send' | 'cloud') => {
+    if (signedIn === null) {
+      setNotice('Checking your account…');
+      return true;
+    }
+    const block = guestInvoiceBlock({
+      signedIn,
+      accountsAvailable: true,
+      savedInvoiceCount: kept ? 1 : 0,
+      action,
+    });
+    if (!block) return false;
+    setGuestAsk(block);
+    return true;
+  };
+
+  const startAnother = () => {
+    if (gate('save-new')) return;
+    setS((prev) => ({ ...initial(null), business: prev.business }));
+    try { localStorage.removeItem(KEPT); } catch { /* ignore */ }
+    setKept(false);
+    setGuestAsk(null);
+    setNotice('');
+  };
+
+  const saveToAccount = async () => {
+    if (gate('cloud')) return;
+    const items = s.lines.filter((line) => line.name.trim() && num(line.quantity) > 0);
+    if (!s.client.name.trim() || !items.length) {
+      setNotice('Add a client name and at least one line before saving. Downloading the PDF does not need an account.');
+      return;
+    }
+    setSaving(true);
+    setNotice('');
+    try {
+      const res = await fetch('/api/invoices', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          clientName: s.client.name.trim(),
+          clientEmail: s.client.email.trim(),
+          country: 'US',
+          currency: 'USD',
+          dueDate: s.dueDate,
+          notes: s.notes,
+          taxRate: num(s.taxRate) / 100,
+          items: items.map((line) => ({ description: line.name.trim(), quantity: num(line.quantity), unitRate: num(line.unitPrice) })),
+        }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setNotice(typeof data.error === 'string' ? data.error : 'Could not save to your account. The PDF is still on this device.');
+        return;
+      }
+      setNotice('Saved to your account. Nothing was emailed.');
+    } catch {
+      setNotice('Could not save to your account. The PDF is still on this device.');
+    } finally {
+      setSaving(false);
+    }
   };
 
   const setLine = (id: string, patch: Partial<Line>) => setS((x) => ({ ...x, lines: x.lines.map((l) => (l.id === id ? { ...l, ...patch } : l)) }));
@@ -219,7 +327,34 @@ export function FreeInvoiceGenerator({ sample }: { sample: TradeLine[] | null })
           <button className="btn" type="button" style={{ width: '100%', marginTop: 14 }} onClick={download}>
             Download PDF
           </button>
-          <p className="fine">Free, no sign-up. Your entries are saved in this browser only and never sent to a server.</p>
+          <button className="btn ghost" type="button" style={{ width: '100%', marginTop: 8 }} onClick={printPdf}>
+            Print
+          </button>
+          <button className="btn ghost" type="button" style={{ width: '100%', marginTop: 8 }} onClick={() => { void saveToAccount(); }} disabled={saving}>
+            {saving ? 'Saving…' : 'Save to my account'}
+          </button>
+          <button className="btn ghost" type="button" style={{ width: '100%', marginTop: 8 }} onClick={() => { if (!gate('send')) setNotice('This page does not email anyone. Save the invoice to your account, then send it from Invoices.'); }}>
+            Email to client
+          </button>
+          <button className="btn ghost" type="button" style={{ width: '100%', marginTop: 8 }} onClick={startAnother}>
+            New invoice
+          </button>
+          <p className="fine">No account to download or print. Sign up only to save it to your account, email it, or keep more than one invoice. Nothing on this page sends email.</p>
+          {notice && <p className="fine" role="status">{notice}</p>}
+          {guestAsk && (
+            <div className="guest-note" role="dialog" aria-label="Create a free account">
+              <p>
+                {guestAsk === 'another' && 'You can download or print this invoice with no account. Create a free account to keep more invoices.'}
+                {guestAsk === 'send' && 'You can download or print this invoice with no account. Create a free account to email it. This page will not send email.'}
+                {guestAsk === 'cloud' && 'This invoice stays in this browser. Create a free account to save it to Invoice Jot.'}
+              </p>
+              <div className="cta-row">
+                <a className="btn small" href={guestSignupHref('/free-invoice-generator')}>Create a free account</a>
+                <button className="btn ghost small" type="button" onClick={() => setGuestAsk(null)}>Not now</button>
+              </div>
+            </div>
+          )}
+          <iframe ref={printFrame} title="Print invoice" style={{ position: 'absolute', width: 0, height: 0, border: 0 }} />
         </div>
       </div>
     </div>

@@ -33,10 +33,10 @@ export default function HomePage() {
             <h1>Snap it. Say it. Send it, priced from <em>your</em> book.</h1>
             <p className="lead">Invoice Jot turns job photos and a few notes into an itemized estimate built on your own prices. Your client approves it on their phone, and it becomes an invoice in one tap.</p>
             <div className="cta-row">
-              <Link className="btn" href="/login?signup=1">Start free: 3 photo estimates a month</Link>
-              <Link className="btn ghost" href="/pricing">See plans</Link>
+              <Link className="btn" href="/free-invoice-generator">Make an invoice, no account</Link>
+              <Link className="btn ghost" href="/login?signup=1">Start free: 3 photo estimates a month</Link>
             </div>
-            <p className="fine">Try Pro free for 14 days. No card needed. Cancel anytime.</p>
+            <p className="fine">Download or print your first invoice with no account. Sign up to save it, send it, or keep more. Try Pro free for 14 days. No card needed. Cancel anytime. <Link href="/pricing">See plans</Link>.</p>
           </div>
           <div className="card" aria-label="Example estimate">
             <div className="est-head"><b>Estimate EST-0142</b><span className="muted">Condenser fan motor</span></div>

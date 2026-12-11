@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import {
-  LayoutDashboard, FileText, CreditCard, Plus, Users, Globe, BarChart3, Settings, Bell, DollarSign, Palette, Wand2, Briefcase, ClipboardList, BookOpen,
+  LayoutDashboard, FileText, CreditCard, Plus, Users, Globe, BarChart3, Settings, Bell, DollarSign, Palette, Wand2, Briefcase, ClipboardList, BookOpen, Landmark,
 } from 'lucide-react';
 import { BrandMark } from './BrandMark';
 import { ThemeToggle } from './ThemeToggle';
@@ -16,6 +16,7 @@ export const NAV_GROUPS = [
     { href: '/estimates', label: 'Estimates', icon: ClipboardList },
     { href: '/price-book', label: 'Price book', icon: BookOpen },
     { href: '/invoices', label: 'Invoices', icon: FileText },
+    { href: '/books', label: 'Books', icon: Landmark },
     { href: '/studio', label: 'Invoice Studio', icon: Wand2 },
     { href: '/payments', label: 'Payments', icon: CreditCard },
     { href: '/clients', label: 'Clients', icon: Users },

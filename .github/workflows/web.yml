@@ -35,7 +35,7 @@ jobs:
               plistlib.load(open(p, "rb")); print("ok", p)
           info = plistlib.load(open("ios/App/App/Info.plist", "rb"))
           assert info["ITSAppUsesNonExemptEncryption"] is False
-          assert info["CFBundleURLTypes"][0]["CFBundleURLSchemes"] == ["invoicelab"]
+          assert info["CFBundleURLTypes"][0]["CFBundleURLSchemes"] == ["invoicejot"]
           json.load(open("ios/App/App/InvoiceLab.storekit")); print("ok storekit")
           json.load(open("ios/App/App/capacitor.config.json")); print("ok capacitor.config.json")
           xml.dom.minidom.parse("ios/App/App.xcodeproj/xcshareddata/xcschemes/App.xcscheme"); print("ok scheme")

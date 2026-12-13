@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useEffect, useState, use } from 'react';
 import { ArrowLeft, CheckCircle2, ExternalLink, FileText, Send } from 'lucide-react';
+import { TextPayPanel } from '@/components/invoices/TextPayPanel';
 import { CURRENCY_SYMBOLS } from '@/lib/constants';
 import { btnGhost, btnPrimary, EmptyState, LinkButton, Page, PageHeader, Panel, SkeletonRows, Stat, StatusPill } from '@/components/ui/kit';
 import type { Invoice, InvoiceStatus } from '@/lib/types';
@@ -75,6 +76,7 @@ export default function InvoiceDetailPage(props: { params: Promise<{ id: string 
           <Panel title="Get paid">
             <p className="mb-3 text-sm text-[var(--text-muted)]">Share the secure pay page with your client.</p>
             <Link href={`/pay/${invoice.payToken}`} className={btnGhost + ' w-full justify-center'}><ExternalLink size={16} />Open pay link</Link>
+            <TextPayPanel invoiceId={invoice.id} canText={invoice.status !== 'paid'} />
           </Panel>
         </div>
       </div>

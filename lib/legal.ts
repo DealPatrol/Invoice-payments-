@@ -10,4 +10,4 @@ export function supportEmail(): string {
   return v || DEFAULT_SUPPORT_EMAIL;
 }
 
-export const LEGAL_UPDATED = 'December 9, 2026';
+export const LEGAL_UPDATED = 'December 10, 2026';

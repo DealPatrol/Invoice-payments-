@@ -13,6 +13,8 @@ import type { Prisma, PrismaClient } from '@prisma/client';
  * cancelled by the customer in iOS Settings, which the confirmation dialog explains.
  */
 export const ACCOUNT_DELETION_STEPS = [
+  'smsMessage',
+  'smsConsent',
   'changeOrder',
   'sitePhoto',
   'estimate',
@@ -37,6 +39,8 @@ export async function deleteAccountData(db: PrismaClient, userId: string, email:
   return db.$transaction(async (tx: Tx) => {
     const where = { userId };
     const counts = {} as Record<AccountDeletionStep | 'pendingPlan' | 'user', number>;
+    counts.smsMessage = (await tx.smsMessage.deleteMany({ where })).count;
+    counts.smsConsent = (await tx.smsConsent.deleteMany({ where })).count;
     counts.changeOrder = (await tx.changeOrder.deleteMany({ where })).count;
     counts.sitePhoto = (await tx.sitePhoto.deleteMany({ where })).count;
     counts.estimate = (await tx.estimate.deleteMany({ where })).count;

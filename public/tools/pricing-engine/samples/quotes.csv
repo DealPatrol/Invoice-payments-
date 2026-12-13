@@ -1,0 +1,161 @@
+date,client,job_type,size,price,outcome,lead_source,cost
+2026-03-01,Client 1,weekly mowing,0.99,54,ghosted,referral,18
+2026-03-02,Client 2,leaf cleanup,0.91,273,won,door hanger,82
+2026-03-03,Client 3,bush hogging,1.13,218,lost,facebook,68
+2026-03-04,Client 4,flower bed upkeep,1.24,114,won,google,50
+2026-03-05,Client 5,weekly mowing,1.26,48,ghosted,referral,23
+2026-03-06,Client 6,leaf cleanup,0.51,99,lost,door hanger,46
+2026-03-07,Client 7,bush hogging,0.43,85,ghosted,facebook,26
+2026-03-08,Client 8,flower bed upkeep,0.88,126,ghosted,google,35
+2026-03-09,Client 9,weekly mowing,0.51,36,ghosted,referral,9
+2026-03-10,Client 10,leaf cleanup,1.07,277,won,door hanger,96
+2026-03-11,Client 11,bush hogging,0.78,143,won,facebook,47
+2026-03-12,Client 12,flower bed upkeep,0.61,109,ghosted,google,24
+2026-03-13,Client 13,weekly mowing,1.15,55,lost,referral,21
+2026-03-14,Client 14,leaf cleanup,0.45,105,ghosted,door hanger,41
+2026-03-15,Client 15,bush hogging,0.32,62,lost,facebook,19
+2026-03-16,Client 16,flower bed upkeep,1.68,200,ghosted,google,67
+2026-03-17,Client 17,weekly mowing,0.91,60,ghosted,referral,16
+2026-03-18,Client 18,leaf cleanup,0.65,154,ghosted,door hanger,59
+2026-03-19,Client 19,bush hogging,0.66,165,lost,facebook,40
+2026-03-20,Client 20,flower bed upkeep,1.64,290,lost,google,66
+2026-03-21,Client 21,weekly mowing,1.08,35,won,referral,19
+2026-03-22,Client 22,leaf cleanup,0.57,156,lost,door hanger,51
+2026-03-23,Client 23,bush hogging,0.65,183,won,facebook,39
+2026-03-24,Client 24,flower bed upkeep,1.13,149,won,google,45
+2026-03-25,Client 25,weekly mowing,0.93,62,ghosted,referral,17
+2026-03-26,Client 26,leaf cleanup,0.44,162,ghosted,door hanger,40
+2026-03-27,Client 27,bush hogging,0.29,44,lost,facebook,17
+2026-03-28,Client 28,flower bed upkeep,1.24,221,lost,google,50
+2026-03-29,Client 29,weekly mowing,0.5,17,paid late,referral,9
+2026-03-30,Client 30,leaf cleanup,1.06,399,ghosted,door hanger,95
+2026-03-31,Client 31,bush hogging,0.99,133,won,facebook,59
+2026-04-01,Client 32,flower bed upkeep,0.35,43,won,google,14
+2026-04-02,Client 33,weekly mowing,1.44,53,paid late,referral,26
+2026-04-03,Client 34,leaf cleanup,1.19,241,won,door hanger,107
+2026-04-04,Client 35,bush hogging,0.97,187,won,facebook,58
+2026-04-05,Client 36,flower bed upkeep,0.93,152,lost,google,37
+2026-04-06,Client 37,weekly mowing,1.33,76,ghosted,referral,24
+2026-04-07,Client 38,leaf cleanup,0.37,144,ghosted,door hanger,33
+2026-04-08,Client 39,bush hogging,0.53,93,won,facebook,32
+2026-04-09,Client 40,flower bed upkeep,0.91,114,lost,google,36
+2026-04-10,Client 41,weekly mowing,1.04,51,won,referral,19
+2026-04-11,Client 42,leaf cleanup,1.24,370,lost,door hanger,112
+2026-04-12,Client 43,bush hogging,0.94,266,ghosted,facebook,56
+2026-04-13,Client 44,flower bed upkeep,1,160,lost,google,40
+2026-04-14,Client 45,weekly mowing,1.07,77,lost,referral,19
+2026-04-15,Client 46,leaf cleanup,0.91,182,lost,door hanger,82
+2026-04-16,Client 47,bush hogging,1.23,233,lost,facebook,74
+2026-04-17,Client 48,flower bed upkeep,1,132,lost,google,40
+2026-04-18,Client 49,weekly mowing,0.33,15,lost,referral,6
+2026-04-19,Client 50,leaf cleanup,1.24,270,ghosted,door hanger,112
+2026-04-20,Client 51,bush hogging,0.55,116,ghosted,facebook,33
+2026-04-21,Client 52,flower bed upkeep,1.69,236,won,google,68
+2026-04-22,Client 53,weekly mowing,0.53,31,lost,referral,10
+2026-04-23,Client 54,leaf cleanup,0.71,280,ghosted,door hanger,64
+2026-04-24,Client 55,bush hogging,1.5,232,won,facebook,90
+2026-04-25,Client 56,flower bed upkeep,1.59,231,won,google,64
+2026-04-26,Client 57,weekly mowing,0.98,41,lost,referral,18
+2026-04-27,Client 58,leaf cleanup,0.75,141,won,door hanger,68
+2026-04-28,Client 59,bush hogging,0.93,201,ghosted,facebook,56
+2026-04-29,Client 60,flower bed upkeep,0.86,93,paid late,google,34
+2026-04-30,Client 61,weekly mowing,0.44,27,ghosted,referral,8
+2026-05-01,Client 62,leaf cleanup,1.06,262,won,door hanger,95
+2026-05-02,Client 63,bush hogging,1.35,278,lost,facebook,81
+2026-05-03,Client 64,flower bed upkeep,1.58,294,lost,google,63
+2026-05-04,Client 65,weekly mowing,1.45,70,won,referral,26
+2026-05-05,Client 66,leaf cleanup,0.45,158,lost,door hanger,41
+2026-05-06,Client 67,bush hogging,0.66,121,ghosted,facebook,40
+2026-05-07,Client 68,flower bed upkeep,1.63,246,lost,google,65
+2026-05-08,Client 69,weekly mowing,0.66,36,lost,referral,12
+2026-05-09,Client 70,leaf cleanup,1.69,548,ghosted,door hanger,152
+2026-05-10,Client 71,bush hogging,1.08,235,ghosted,facebook,65
+2026-05-11,Client 72,flower bed upkeep,1.49,245,lost,google,60
+2026-05-12,Client 73,weekly mowing,1.17,55,won,referral,21
+2026-05-13,Client 74,leaf cleanup,0.82,326,lost,door hanger,74
+2026-05-14,Client 75,bush hogging,0.92,245,ghosted,facebook,55
+2026-05-15,Client 76,flower bed upkeep,1.58,192,won,google,63
+2026-05-16,Client 77,weekly mowing,0.33,15,lost,referral,6
+2026-05-17,Client 78,leaf cleanup,1.47,479,ghosted,door hanger,132
+2026-05-18,Client 79,bush hogging,0.94,142,ghosted,facebook,56
+2026-05-19,Client 80,flower bed upkeep,0.61,86,ghosted,google,24
+2026-05-20,Client 81,weekly mowing,1.13,66,ghosted,referral,20
+2026-05-21,Client 82,leaf cleanup,0.25,74,ghosted,door hanger,23
+2026-05-22,Client 83,bush hogging,1.18,168,won,facebook,71
+2026-05-23,Client 84,flower bed upkeep,0.9,141,lost,google,36
+2026-05-24,Client 85,weekly mowing,0.5,16,lost,referral,9
+2026-05-25,Client 86,leaf cleanup,1.52,544,lost,door hanger,137
+2026-05-26,Client 87,bush hogging,0.28,49,ghosted,facebook,17
+2026-05-27,Client 88,flower bed upkeep,1.2,149,lost,google,48
+2026-05-28,Client 89,weekly mowing,1.14,43,lost,referral,21
+2026-05-29,Client 90,leaf cleanup,0.27,65,won,door hanger,24
+2026-05-30,Client 91,bush hogging,0.34,57,lost,facebook,20
+2026-05-31,Client 92,flower bed upkeep,1.04,193,ghosted,google,42
+2026-06-01,Client 93,weekly mowing,0.37,14,won,referral,7
+2026-06-02,Client 94,leaf cleanup,0.42,109,won,door hanger,38
+2026-06-03,Client 95,bush hogging,0.72,186,lost,facebook,43
+2026-06-04,Client 96,flower bed upkeep,1.59,249,lost,google,64
+2026-06-05,Client 97,weekly mowing,0.95,40,ghosted,referral,17
+2026-06-06,Client 98,leaf cleanup,1.17,331,lost,door hanger,105
+2026-06-07,Client 99,bush hogging,0.41,85,ghosted,facebook,25
+2026-06-08,Client 100,flower bed upkeep,1.42,226,lost,google,57
+2026-06-09,Client 101,weekly mowing,0.4,20,ghosted,referral,7
+2026-06-10,Client 102,leaf cleanup,0.85,211,won,door hanger,77
+2026-06-11,Client 103,bush hogging,1.34,238,won,facebook,80
+2026-06-12,Client 104,flower bed upkeep,0.91,130,won,google,36
+2026-06-13,Client 105,weekly mowing,0.89,53,ghosted,referral,16
+2026-06-14,Client 106,leaf cleanup,1.7,627,ghosted,door hanger,153
+2026-06-15,Client 107,bush hogging,0.7,132,lost,facebook,42
+2026-06-16,Client 108,flower bed upkeep,1.55,200,lost,google,62
+2026-06-17,Client 109,weekly mowing,0.51,33,lost,referral,9
+2026-06-18,Client 110,leaf cleanup,0.77,254,ghosted,door hanger,69
+2026-06-19,Client 111,bush hogging,0.82,115,ghosted,facebook,49
+2026-06-20,Client 112,flower bed upkeep,0.26,49,ghosted,google,10
+2026-06-21,Client 113,weekly mowing,0.61,43,lost,referral,11
+2026-06-22,Client 114,leaf cleanup,1.2,330,ghosted,door hanger,108
+2026-06-23,Client 115,bush hogging,0.45,58,lost,facebook,27
+2026-06-24,Client 116,flower bed upkeep,1.23,104,won,google,49
+2026-06-25,Client 117,weekly mowing,0.69,50,paid late,referral,12
+2026-06-26,Client 118,leaf cleanup,0.59,185,ghosted,door hanger,53
+2026-06-27,Client 119,bush hogging,0.63,128,won,facebook,38
+2026-06-28,Client 120,flower bed upkeep,0.29,42,lost,google,12
+2026-06-29,Client 121,weekly mowing,1.67,73,lost,referral,30
+2026-06-30,Client 122,leaf cleanup,1.31,243,won,door hanger,118
+2026-07-01,Client 123,bush hogging,1.01,251,lost,facebook,61
+2026-07-02,Client 124,flower bed upkeep,1.7,307,ghosted,google,68
+2026-07-03,Client 125,weekly mowing,1.26,55,ghosted,referral,23
+2026-07-04,Client 126,leaf cleanup,0.83,200,won,door hanger,75
+2026-07-05,Client 127,bush hogging,1.67,211,won,facebook,100
+2026-07-06,Client 128,flower bed upkeep,1.49,284,ghosted,google,60
+2026-07-07,Client 129,weekly mowing,0.77,46,lost,referral,14
+2026-07-08,Client 130,leaf cleanup,1.09,274,lost,door hanger,98
+2026-07-09,Client 131,bush hogging,1.5,371,lost,facebook,90
+2026-07-10,Client 132,flower bed upkeep,0.31,52,ghosted,google,12
+2026-07-11,Client 133,weekly mowing,0.95,47,ghosted,referral,17
+2026-07-12,Client 134,leaf cleanup,0.79,190,won,door hanger,71
+2026-07-13,Client 135,bush hogging,0.47,72,won,facebook,28
+2026-07-14,Client 136,flower bed upkeep,0.76,72,ghosted,google,30
+2026-07-15,Client 137,weekly mowing,0.36,14,won,referral,6
+2026-07-16,Client 138,leaf cleanup,0.74,223,won,door hanger,67
+2026-07-17,Client 139,bush hogging,1.51,424,lost,facebook,91
+2026-07-18,Client 140,flower bed upkeep,1.2,120,lost,google,48
+2026-07-19,Client 141,weekly mowing,0.62,32,won,referral,11
+2026-07-20,Client 142,leaf cleanup,1.21,406,lost,door hanger,109
+2026-07-21,Client 143,bush hogging,1.32,353,lost,facebook,79
+2026-07-22,Client 144,flower bed upkeep,1.11,183,lost,google,44
+2026-07-23,Client 145,weekly mowing,0.84,56,lost,referral,15
+2026-07-24,Client 146,leaf cleanup,1.72,315,won,door hanger,155
+2026-07-25,Client 147,bush hogging,1.72,491,ghosted,facebook,103
+2026-07-26,Client 148,flower bed upkeep,1.43,163,lost,google,57
+2026-07-27,Client 149,weekly mowing,0.39,16,ghosted,referral,7
+2026-07-28,Client 150,leaf cleanup,0.43,163,lost,door hanger,39
+2026-07-29,Client 151,bush hogging,0.96,204,ghosted,facebook,58
+2026-07-30,Client 152,flower bed upkeep,1.35,137,won,google,54
+2026-07-31,Client 153,weekly mowing,1.25,40,won,referral,23
+2026-08-01,Client 154,leaf cleanup,0.43,110,lost,door hanger,39
+2026-08-02,Client 155,bush hogging,1.08,226,ghosted,facebook,65
+2026-08-03,Client 156,flower bed upkeep,0.69,67,won,google,28
+2026-08-04,Client 157,weekly mowing,0.85,36,ghosted,referral,15
+2026-08-05,Client 158,leaf cleanup,0.59,238,ghosted,door hanger,53
+2026-08-06,Client 159,bush hogging,1.24,332,ghosted,facebook,74
+2026-08-07,Client 160,flower bed upkeep,1.71,159,ghosted,google,68

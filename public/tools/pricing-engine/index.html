@@ -1,0 +1,17 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Quote Pricing Engine: price new jobs from your past wins and losses</title>
+<meta name="description" content="Upload past quotes with outcomes. See win rate by price band and the price with the best expected profit for a new job.">
+<link rel="stylesheet" href="style.css"></head><body><main>
+<h1>Quote Pricing Engine</h1><p class="sub">Your past quotes show which prices actually close. Paste a CSV (date,client,job_type,size,price,outcome,lead_source,cost), describe the new job, and get the price band with the best expected profit. Nothing leaves your browser.</p>
+<div class="card"><label>Past quotes CSV</label><textarea id="q"></textarea><button class="ghost" id="sample">Load sample lawn quotes (160)</button>
+<div class="row"><div><label>New job type</label><input id="jt" value="weekly mowing"></div><div><label>Size (same unit as CSV, e.g. acres)</label><input id="sz" type="number" step="0.01" value="0.5"></div><div><label>Your cost for this job ($, optional)</label><input id="cost" type="number"></div></div>
+<button id="go">Recommend price</button></div><div id="out"></div>
+<footer>Method: Angus The Tech Bro, "How to vibe code Palantir" (pricing decision engine): <a href="https://www.facebook.com/reel/2321003512030375">facebook.com/reel/2321003512030375</a></footer>
+</main><script type="module">
+import { loadQuotes, recommend } from "./lib/pricing.mjs";
+const $ = id => document.getElementById(id);
+$("sample").onclick = async () => { $("q").value = await (await fetch("samples/quotes.csv")).text(); $("go").click(); };
+$("go").onclick = () => { const r = recommend(loadQuotes($("q").value), { job_type: $("jt").value, size: $("sz").value, cost: $("cost").value });
+  $("out").innerHTML = '<div class="card"><h2 class="good">' + r.note + '</h2><p class="sub">' + r.quotesUsed + " quotes used (" + r.scope + "). Overall win rate " + Math.round(r.overallWinRate * 100) + "%. Floor (cost +25%): $" + r.floor + '</p><table><tr><th>Price for this job</th><th>Quotes</th><th>Won</th><th>Win rate</th><th>Expected profit</th></tr>' +
+  r.bands.map(b => "<tr" + (r.recommended && b.price === r.recommended.price ? ' style="background:#16301f"' : "") + "><td>$" + b.price + "</td><td>" + b.n + "</td><td>" + b.won + "</td><td>" + Math.round(b.rawWinRate * 100) + "%</td><td>$" + b.expectedProfit + "</td></tr>").join("") + "</table></div>"; };
+<\/script></body></html>

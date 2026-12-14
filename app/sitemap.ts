@@ -1,7 +1,7 @@
 import type { MetadataRoute } from 'next';
 import { TRADES } from '@/lib/seo/trades';
 
-const PATHS = ['/', '/pricing', '/sheets', '/support', '/privacy', '/terms', '/free-invoice-generator', '/templates', '/plans', '/compare', '/glossary', '/books', '/schedule-c-categories', '/quickbooks-alternative-for-self-employed'] as const;
+const PATHS = ['/', '/pricing', '/sheets', '/support', '/privacy', '/terms', '/free-invoice-generator', '/templates', '/plans', '/compare', '/glossary', '/books', '/schedule-c-categories', '/quickbooks-alternative-for-self-employed', '/invoice-payment-reminders'] as const;
 
 function siteOrigin(): string {
   const configured = process.env.NEXT_PUBLIC_SITE_URL?.trim();

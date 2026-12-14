@@ -1,189 +1,68 @@
-// Payment Reminder System
+/**
+ * Opt-in overdue reminders. Each invoice is off until the user turns it on.
+ * The default schedule is 3, 7, and 14 days past due. The daily cron sends
+ * only the newest reached day that has not already been logged.
+ */
 
-export interface ReminderRule {
-  id: string;
-  name: string;
-  daysBeforeDue: number;
-  frequency: 'once' | 'daily' | 'weekly';
-  enabled: boolean;
-  template: string;
+export const DEFAULT_REMINDER_OFFSETS = [3, 7, 14] as const;
+
+export const REMINDER_INACTIVE_NOTE =
+  'Automatic reminders are inactive until RESEND_API_KEY and RESEND_FROM_EMAIL are set.';
+
+export function reminderScheduleKey(offset: number): string {
+  return `overdue+${offset}`;
 }
 
-export interface ReminderHistory {
-  invoiceId: string;
-  reminderSent: Date;
-  medium: 'email' | 'sms' | 'in-app';
-  recipient: string;
+export function parseReminderOffsets(raw: string | number[] | null | undefined): number[] {
+  const parts = Array.isArray(raw) ? raw.map(String) : String(raw ?? '').split(/[^0-9]+/);
+  const offsets = [...new Set(
+    parts.map((value) => Math.round(Number(value))).filter((n) => Number.isFinite(n) && n > 0 && n <= 365),
+  )].sort((a, b) => a - b);
+  return offsets.length ? offsets : [...DEFAULT_REMINDER_OFFSETS];
 }
 
-// Default reminder rules
-export const DEFAULT_REMINDER_RULES: ReminderRule[] = [
-  {
-    id: '1',
-    name: 'Due Soon Reminder',
-    daysBeforeDue: 3,
-    frequency: 'once',
-    enabled: true,
-    template:
-      'Your invoice {invoice_number} is due in 3 days. Please ensure payment by {due_date}.',
-  },
-  {
-    id: '2',
-    name: 'Payment Overdue Reminder',
-    daysBeforeDue: 0,
-    frequency: 'daily',
-    enabled: true,
-    template:
-      'Invoice {invoice_number} is now overdue. Immediate payment is required. Amount due: {amount}',
-  },
-  {
-    id: '3',
-    name: 'Follow-up Reminder',
-    daysBeforeDue: -7,
-    frequency: 'weekly',
-    enabled: true,
-    template:
-      'This is a follow-up reminder: Invoice {invoice_number} is {days_overdue} days overdue. Please settle your account.',
-  },
-];
-
-export function calculateNextReminderDate(
-  dueDate: Date,
-  daysBeforeDue: number,
-  frequency: 'once' | 'daily' | 'weekly'
-): Date {
-  const reminderDate = new Date(dueDate);
-  reminderDate.setDate(reminderDate.getDate() - daysBeforeDue);
-
-  if (frequency === 'daily' || frequency === 'weekly') {
-    const now = new Date();
-    if (reminderDate < now) {
-      if (frequency === 'daily') {
-        reminderDate.setDate(reminderDate.getDate() + 1);
-      } else {
-        reminderDate.setDate(reminderDate.getDate() + 7);
-      }
-    }
-  }
-
-  return reminderDate;
+export function formatReminderOffsets(raw: string | number[] | null | undefined): string {
+  return parseReminderOffsets(raw).join(',');
 }
 
-export function interpolateReminderTemplate(
-  template: string,
-  variables: Record<string, string | number>
-): string {
-  let result = template;
-  Object.entries(variables).forEach(([key, value]) => {
-    result = result.replace(new RegExp(`{${key}}`, 'g'), String(value));
-  });
-  return result;
+export function daysPastDue(due: Date, now: Date): number {
+  const dueMs = Date.UTC(due.getUTCFullYear(), due.getUTCMonth(), due.getUTCDate());
+  const nowMs = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate());
+  return Math.round((nowMs - dueMs) / 86_400_000);
 }
 
-export function shouldSendReminder(invoiceStatus: string, lastReminderSent?: Date): boolean {
-  // Don't send reminders for paid invoices
-  if (invoiceStatus === 'paid') return false;
-
-  // Don't send reminders for draft invoices
-  if (invoiceStatus === 'draft') return false;
-
-  // Always send if no previous reminder
-  if (!lastReminderSent) return true;
-
-  // Check if enough time has passed since last reminder
-  const daysSinceLastReminder = Math.floor(
-    (Date.now() - lastReminderSent.getTime()) / (1000 * 60 * 60 * 24)
-  );
-
-  return daysSinceLastReminder >= 1;
+export function offsetAlreadySent(sent: readonly string[], offset: number): boolean {
+  const key = reminderScheduleKey(offset);
+  return sent.some((entry) => entry === key || entry.startsWith(`${key}@`));
 }
 
-export function getOverdueStatus(dueDate: Date): {
-  isOverdue: boolean;
-  daysOverdue: number;
-  severity: 'low' | 'medium' | 'high' | 'critical';
-} {
-  const now = new Date();
-  const daysOverdue = Math.floor((now.getTime() - dueDate.getTime()) / (1000 * 60 * 60 * 24));
-
-  if (daysOverdue <= 0) {
-    return { isOverdue: false, daysOverdue: 0, severity: 'low' };
-  }
-
-  let severity: 'low' | 'medium' | 'high' | 'critical';
-  if (daysOverdue > 60) {
-    severity = 'critical';
-  } else if (daysOverdue > 30) {
-    severity = 'high';
-  } else if (daysOverdue > 14) {
-    severity = 'medium';
-  } else {
-    severity = 'low';
-  }
-
-  return { isOverdue: true, daysOverdue, severity };
+/** Newest schedule day that has been reached and not logged. */
+export function dueReminderOffset(daysLate: number, offsets: number[], sent: readonly string[]): number | null {
+  if (daysLate < 1) return null;
+  const reached = parseReminderOffsets(offsets).filter((offset) => daysLate >= offset);
+  if (!reached.length) return null;
+  const offset = reached[reached.length - 1];
+  return offsetAlreadySent(sent, offset) ? null : offset;
 }
 
-export function generateReminderBatch(
-  invoices: Array<{
-    id: string;
-    invoiceNumber: string;
-    dueDate: Date;
-    status: string;
-    clientEmail: string;
-    amount: number;
-  }>,
-  rules: ReminderRule[]
-): Array<{
-  invoiceId: string;
-  reminderRuleId: string;
-  message: string;
-  recipient: string;
-  sendAt: Date;
-}> {
-  const batch: Array<{
-    invoiceId: string;
-    reminderRuleId: string;
-    message: string;
-    recipient: string;
-    sendAt: Date;
-  }> = [];
-
-  invoices.forEach((invoice) => {
-    rules.forEach((rule) => {
-      if (!rule.enabled) return;
-
-      const reminderDate = calculateNextReminderDate(
-        new Date(invoice.dueDate),
-        rule.daysBeforeDue,
-        rule.frequency
-      );
-
-      const shouldSend = shouldSendReminder(invoice.status);
-
-      if (shouldSend) {
-        const message = interpolateReminderTemplate(rule.template, {
-          invoice_number: invoice.invoiceNumber,
-          due_date: new Date(invoice.dueDate).toLocaleDateString(),
-          amount: invoice.amount,
-          days_overdue: Math.max(
-            0,
-            Math.floor(
-              (Date.now() - new Date(invoice.dueDate).getTime()) / (1000 * 60 * 60 * 24)
-            )
-          ),
-        });
-
-        batch.push({
-          invoiceId: invoice.id,
-          reminderRuleId: rule.id,
-          message,
-          recipient: invoice.clientEmail,
-          sendAt: reminderDate,
-        });
-      }
-    });
-  });
-
-  return batch;
+export function reminderEmailCopy(input: {
+  clientName: string;
+  invoiceNumber: string;
+  currency: string;
+  amountDue: number;
+  daysLate: number;
+  payUrl: string;
+  lateFeeNote?: string;
+}): { subject: string; text: string } {
+  const days = `${input.daysLate} day${input.daysLate === 1 ? '' : 's'}`;
+  const subject = `Invoice ${input.invoiceNumber} is ${days} past due`;
+  const text = [
+    `Hello ${input.clientName},`,
+    '',
+    `${subject}.`,
+    `Amount due: ${input.currency} ${input.amountDue.toFixed(2)}`,
+    input.lateFeeNote || '',
+    input.payUrl ? `Pay online: ${input.payUrl}` : '',
+  ].filter((line) => line !== '').join('\n');
+  return { subject, text };
 }

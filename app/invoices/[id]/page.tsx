@@ -4,7 +4,9 @@ import Link from 'next/link';
 import { useEffect, useState, use } from 'react';
 import { ArrowLeft, CheckCircle2, ExternalLink, FileText, Send } from 'lucide-react';
 import { CURRENCY_SYMBOLS } from '@/lib/constants';
+import { ReminderSetupNote } from '@/components/reminders/SetupNote';
 import { btnGhost, btnPrimary, EmptyState, LinkButton, Page, PageHeader, Panel, SkeletonRows, Stat, StatusPill } from '@/components/ui/kit';
+import { formatReminderOffsets } from '@/lib/reminders';
 import type { Invoice, InvoiceStatus } from '@/lib/types';
 
 export default function InvoiceDetailPage(props: { params: Promise<{ id: string }> }) {
@@ -24,15 +26,19 @@ export default function InvoiceDetailPage(props: { params: Promise<{ id: string 
       });
   }, [params.id]);
 
-  async function setStatus(status: InvoiceStatus) {
+  async function patchInvoice(body: Record<string, unknown>) {
     const response = await fetch(`/api/invoices/${params.id}`, {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ status }),
+      body: JSON.stringify(body),
     });
     const data = await response.json();
-    if (!response.ok) setError(data.error || 'Update failed');
+    if (!response.ok) setError(typeof data.error === 'string' ? data.error : 'Update failed');
     else setInvoice(data.invoice);
+  }
+
+  async function setStatus(status: InvoiceStatus) {
+    await patchInvoice({ status });
   }
 
   if (error) return <Page narrow><Panel><EmptyState icon={FileText} title="Invoice unavailable" body={error} action={<LinkButton href="/invoices">Back to invoices</LinkButton>} /></Panel></Page>;
@@ -74,7 +80,39 @@ export default function InvoiceDetailPage(props: { params: Promise<{ id: string 
           )}
           <Panel title="Get paid">
             <p className="mb-3 text-sm text-[var(--text-muted)]">Share the secure pay page with your client.</p>
-            <Link href={`/pay/${invoice.payToken}`} className={btnGhost + ' w-full justify-center'}><ExternalLink size={16} />Open pay link</Link>
+            <Link href={`/pay/${invoice.payToken}`} className={btnGhost + ' w-full justify-center'}><ExternalLink size={16} />Pay online</Link>
+          </Panel>
+          <Panel title="Overdue reminders">
+            <ReminderSetupNote />
+            <label className="mt-3 flex items-center gap-2 text-sm text-[var(--text)]">
+              <input
+                type="checkbox"
+                checked={invoice.remindersEnabled === true}
+                onChange={(event) => void patchInvoice({ remindersEnabled: event.target.checked })}
+              />
+              Email this client when the invoice is past due
+            </label>
+            <label className="mt-3 block text-sm text-[var(--text)]">
+              Days past due
+              <input
+                className="mt-1 w-full rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-sm"
+                defaultValue={(invoice.reminderOffsets || '3,7,14').replace(/,/g, ', ')}
+                key={invoice.reminderOffsets || '3,7,14'}
+                aria-label="Reminder days past due"
+                onBlur={(event) => {
+                  const reminderOffsets = formatReminderOffsets(event.target.value);
+                  if (reminderOffsets !== (invoice.reminderOffsets || '3,7,14')) void patchInvoice({ reminderOffsets });
+                }}
+              />
+            </label>
+            <p className="mt-2 text-xs text-[var(--text-muted)]">Off until you turn it on. Default is 3, 7, and 14 days past due. Each day is emailed once.</p>
+            {invoice.reminderLogs && invoice.reminderLogs.length > 0 && (
+              <ul className="mt-3 space-y-1 text-xs text-[var(--text-muted)]">
+                {invoice.reminderLogs.map((log) => (
+                  <li key={`${log.kind}-${log.sentAt}`}>Sent {log.kind.replace('overdue+', '')} days past due on {new Date(log.sentAt).toLocaleDateString()} to {log.sentTo}</li>
+                ))}
+              </ul>
+            )}
           </Panel>
         </div>
       </div>

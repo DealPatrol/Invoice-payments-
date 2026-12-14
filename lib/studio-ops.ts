@@ -96,6 +96,8 @@ export function convertEstimate(est: StudioInvoice, profile: BusinessProfile, to
     convertedToId: '',
     sentAt: '',
     remindersSent: [],
+    remindersEnabled: false,
+    reminderOffsets: base.reminderOffsets,
     shareToken: '',
     business: { ...profile },
     createdAt: base.createdAt,
@@ -149,6 +151,7 @@ export function generateDueRecurring(
         convertedFromId: tpl.id,
         sentAt: '',
         remindersSent: [],
+        remindersEnabled: false,
         shareToken: '',
         createdAt: new Date().toISOString(),
         updatedAt: new Date().toISOString(),
@@ -260,7 +263,8 @@ export function reminderDraft(inv: StudioInvoice, today: string, link = '') {
       : `Our records show invoice ${inv.number} for ${money} was due on ${formatDate(inv.dueDate)} and is now ${late} day${late === 1 ? '' : 's'} past due.`,
     tone === 'final' ? 'Please arrange payment as soon as possible or reply to let me know if there is an issue.' : 'If you have already sent payment, thank you and please disregard this note.',
   ];
-  if (link) lines.push('', `View and pay online: ${link}`);
+  const pay = (inv.paymentLink || b.paymentLinkUrl || link || '').trim();
+  if (pay) lines.push('', `Pay online: ${pay}`);
   if (inv.paymentInstructions) lines.push('', `Payment options: ${inv.paymentInstructions}`);
   const signer = b.ownerName || b.name;
   lines.push('', 'Thank you,', signer);

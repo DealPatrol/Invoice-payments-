@@ -1,4 +1,5 @@
 import { nanoid } from 'nanoid';
+import { formatReminderOffsets } from './reminders';
 import type { CreateInvoiceInput, DashboardStats, Invoice } from './types';
 
 const seed: Invoice[] = [
@@ -22,6 +23,8 @@ const seed: Invoice[] = [
     items: [{ description: 'Consulting — April', quantity: 1, unitRate: 2500 }],
     payToken: 'demo-acme-001',
     payScore: 92,
+    remindersEnabled: false,
+    reminderOffsets: '3,7,14',
   },
   {
     id: 'inv_2',
@@ -43,6 +46,8 @@ const seed: Invoice[] = [
     payToken: 'demo-tech-002',
     payScore: 71,
     lateFeePercent: 1.5,
+    remindersEnabled: false,
+    reminderOffsets: '3,7,14',
   },
   {
     id: 'inv_3',
@@ -64,6 +69,8 @@ const seed: Invoice[] = [
     payToken: 'demo-global-003',
     payScore: 48,
     lateFeePercent: 2,
+    remindersEnabled: false,
+    reminderOffsets: '3,7,14',
   },
   {
     id: 'inv_4',
@@ -84,6 +91,8 @@ const seed: Invoice[] = [
     items: [{ description: 'Localization project', quantity: 1, unitRate: 420000 }],
     payToken: 'demo-jp-004',
     payScore: 65,
+    remindersEnabled: false,
+    reminderOffsets: '3,7,14',
   },
 ];
 
@@ -164,11 +173,25 @@ export const demoStore = {
       payToken: nanoid(12),
       recurring: input.recurring,
       lateFeePercent: input.lateFeePercent ?? 0,
+      remindersEnabled: input.remindersEnabled ?? false,
+      reminderOffsets: formatReminderOffsets(input.reminderOffsets),
       payScore: computePayScore(input.dueDate, 'draft'),
       jobId: input.jobId,
     };
     store().set(id, invoice);
     return invoice;
+  },
+
+  updateReminders(id: string, input: { remindersEnabled?: boolean; reminderOffsets?: string }) {
+    const inv = store().get(id);
+    if (!inv) return null;
+    const updated: Invoice = {
+      ...inv,
+      ...(input.remindersEnabled !== undefined ? { remindersEnabled: input.remindersEnabled } : {}),
+      ...(input.reminderOffsets !== undefined ? { reminderOffsets: formatReminderOffsets(input.reminderOffsets) } : {}),
+    };
+    store().set(id, updated);
+    return updated;
   },
 
   updateStatus(id: string, status: Invoice['status']) {

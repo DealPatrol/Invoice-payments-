@@ -1,3 +1,5 @@
+import { REMINDER_INACTIVE_NOTE } from './reminders';
+
 /**
  * Email provider abstraction for sending Studio invoices.
  * OFF by default: requires STUDIO_EMAIL_ENABLED=true. Provider chosen by STUDIO_EMAIL_PROVIDER
@@ -77,8 +79,18 @@ export async function sendStudioEmail(msg: OutgoingEmail, provider = getEmailPro
   return provider.send(msg);
 }
 
-/** Allowlist is REQUIRED for automated reminders: an empty list means nothing is sent. */
-export function strictlyAllowed(to: string) {
-  const list = (process.env.STUDIO_EMAIL_ALLOWLIST ?? '').split(',').map((s) => s.trim().toLowerCase()).filter(Boolean);
-  return list.length > 0 && list.includes(to.trim().toLowerCase());
+/** Real delivery for opted-in reminders. The log provider is not used, so a missing key never marks mail as sent. */
+export function reminderDelivery(): { active: true; provider: EmailProvider } | { active: false; note: string } {
+  if (process.env.STUDIO_EMAIL_PROVIDER === 'agentmail' && process.env.AGENTMAIL_API_KEY && process.env.AGENTMAIL_INBOX_ID) {
+    return { active: true, provider: agentmailProvider() };
+  }
+  if (process.env.RESEND_API_KEY && process.env.RESEND_FROM_EMAIL) {
+    return { active: true, provider: resendProvider() };
+  }
+  return { active: false, note: REMINDER_INACTIVE_NOTE };
+}
+
+export async function sendReminderEmail(msg: OutgoingEmail, provider: EmailProvider) {
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(msg.to)) throw new Error('Invalid recipient');
+  return provider.send(msg);
 }

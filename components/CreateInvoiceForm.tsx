@@ -9,6 +9,7 @@ import {
   NETWORKS,
   SAMPLE_CLIENTS,
 } from '@/lib/constants';
+import { ReminderSetupNote } from '@/components/reminders/SetupNote';
 import { getTemplateById } from '@/lib/templates';
 import Link from 'next/link';
 import { Plus, Trash2, Palette } from 'lucide-react';
@@ -49,6 +50,8 @@ export function CreateInvoiceForm() {
   const [notes, setNotes] = useState('');
   const [recurring, setRecurring] = useState(false);
   const [lateFeePercent, setLateFeePercent] = useState(0);
+  const [remindersEnabled, setRemindersEnabled] = useState(false);
+  const [reminderOffsets, setReminderOffsets] = useState('3, 7, 14');
   const [taxPercent, setTaxPercent] = useState(8);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
@@ -114,6 +117,8 @@ export function CreateInvoiceForm() {
         })),
         recurring,
         lateFeePercent,
+        remindersEnabled,
+        reminderOffsets,
       };
 
       const response = await fetch('/api/invoices', {
@@ -417,6 +422,35 @@ export function CreateInvoiceForm() {
               className="rounded"
             />
             <span style={{ color: COLORS.text }}>This is a recurring invoice</span>
+          </label>
+          <ReminderSetupNote />
+          <label className="flex items-center gap-2 cursor-pointer">
+            <input
+              type="checkbox"
+              checked={remindersEnabled}
+              onChange={(e) => setRemindersEnabled(e.target.checked)}
+              className="rounded"
+            />
+            <span style={{ color: COLORS.text }}>Email overdue reminders for this invoice</span>
+          </label>
+          <label className="block">
+            <span className="text-sm" style={{ color: COLORS.text }}>
+              Days past due (default 3, 7, 14)
+            </span>
+            <input
+              value={reminderOffsets}
+              onChange={(event) => setReminderOffsets(event.target.value)}
+              className="mt-2 w-full px-4 py-2 rounded-lg"
+              aria-label="Reminder days past due"
+              style={{
+                background: COLORS.surface,
+                border: `1px solid ${COLORS.border}`,
+                color: COLORS.text,
+              }}
+            />
+            <span className="mt-1 block text-xs" style={{ color: COLORS.textMuted || COLORS.text }}>
+              Off until you check the box. Nothing is emailed until email is set up.
+            </span>
           </label>
           <label className="block">
             <span className="text-sm" style={{ color: COLORS.text }}>

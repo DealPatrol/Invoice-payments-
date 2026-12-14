@@ -177,7 +177,7 @@ export function TrackingCard({ inv, offsets, today }: { inv: StudioInvoice; offs
     <div className="rounded-lg border border-[var(--border)] p-3 text-sm text-[var(--text)]">
       <div className="flex items-center gap-2 font-semibold"><Eye size={14} />{v.count ? `Viewed ${v.count} time${v.count === 1 ? '' : 's'}` : 'Not viewed yet'}</div>
       {v.count > 0 && <div className="text-xs text-[var(--text-muted)]">First {fmt(v.first)} · last {fmt(v.last)}</div>}
-      {inv.kind === 'invoice' && <div className="mt-1 text-xs text-[var(--text-muted)]">{next ? `Next overdue reminder: ${formatDate(next)}` : 'No reminders scheduled'} (days after due: {offsets.join(', ')})</div>}
+      {inv.kind === 'invoice' && <div className="mt-1 text-xs text-[var(--text-muted)]">{inv.remindersEnabled ? (next ? `Next overdue reminder: ${formatDate(next)}` : 'No reminders scheduled') : 'Overdue reminders are off for this invoice'}{inv.remindersEnabled ? ` (days after due: ${(inv.reminderOffsets?.length ? inv.reminderOffsets : offsets).join(', ')})` : ''}</div>}
     </div>
   );
 }

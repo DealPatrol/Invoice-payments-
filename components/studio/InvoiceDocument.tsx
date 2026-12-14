@@ -104,7 +104,7 @@ export function InvoiceDocument({ invoice, today, allowProLayouts = true }: { in
           {payUrl && (
             <div>
               <div className="inv-label">Pay Online</div>
-              <p><a className="inv-paylink" href={payUrl} target="_blank" rel="noreferrer">Pay {money(due)} securely online →</a></p>
+              <p><a className="inv-paylink" href={payUrl} target="_blank" rel="noreferrer">Pay online</a></p>
             </div>
           )}
           {!isEstimate && invoice.payments.length > 0 && (

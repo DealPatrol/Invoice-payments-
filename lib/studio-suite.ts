@@ -3,6 +3,7 @@
  * overdue reminder scheduling, view tracking, and tax summaries.
  * Pure functions so they run in the browser, on the server, and in tests.
  */
+import { dueReminderOffset, parseReminderOffsets, reminderScheduleKey, DEFAULT_REMINDER_OFFSETS } from './reminders';
 import { DEFAULT_PROFILE, calcTotals, newLineItem, uid, type BusinessProfile, type StudioInvoice } from './studio';
 import { daysBetween } from './studio-ops';
 
@@ -43,7 +44,7 @@ export const EXPENSE_CATEGORIES = ['Materials', 'Fuel', 'Equipment', 'Advertisin
 /** No preloaded businesses: users add their own brands. */
 export const STARTER_BRANDS: { name: string; tagline: string; invoicePrefix: string; accentColor: string }[] = [];
 
-export const DEFAULT_EXTRAS: StudioExtras = { brands: [], activeBrandId: '', expenses: [], time: [], reminderOffsets: [1, 7, 14, 30] };
+export const DEFAULT_EXTRAS: StudioExtras = { brands: [], activeBrandId: '', expenses: [], time: [], reminderOffsets: [...DEFAULT_REMINDER_OFFSETS] };
 
 export function normalizeExtras(raw: Partial<StudioExtras> | null | undefined): StudioExtras {
   const r = raw ?? {};
@@ -52,7 +53,7 @@ export function normalizeExtras(raw: Partial<StudioExtras> | null | undefined): 
     activeBrandId: typeof r.activeBrandId === 'string' ? r.activeBrandId : '',
     expenses: Array.isArray(r.expenses) ? r.expenses : [],
     time: Array.isArray(r.time) ? r.time : [],
-    reminderOffsets: Array.isArray(r.reminderOffsets) && r.reminderOffsets.length ? r.reminderOffsets.filter((n) => Number.isFinite(n) && n >= 0).sort((a, b) => a - b) : DEFAULT_EXTRAS.reminderOffsets,
+    reminderOffsets: parseReminderOffsets(Array.isArray(r.reminderOffsets) ? r.reminderOffsets : undefined),
   };
 }
 
@@ -144,23 +145,23 @@ export interface ScheduledReminder { invoiceId: string; number: string; to: stri
 export function dueReminders(invoices: StudioInvoice[], today: string, offsets: number[]): ScheduledReminder[] {
   const out: ScheduledReminder[] = [];
   for (const inv of invoices) {
-    if (inv.kind !== 'invoice' || inv.status === 'paid' || inv.status === 'void' || inv.status === 'draft') continue;
+    if (inv.kind !== 'invoice' || !inv.remindersEnabled || inv.status === 'paid' || inv.status === 'void' || inv.status === 'draft') continue;
     if (calcTotals(inv).balanceDue <= 0) continue;
     const late = daysBetween(inv.dueDate, today);
-    const reached = offsets.filter((o) => late >= o);
-    if (!reached.length) continue;
-    const offset = reached[reached.length - 1];
-    const key = `overdue+${offset}`;
-    if (inv.remindersSent.some((r) => r.startsWith(`${key}@`))) continue;
+    const useOffsets = inv.reminderOffsets?.length ? inv.reminderOffsets : offsets;
+    const offset = dueReminderOffset(late, useOffsets, inv.remindersSent);
+    if (offset == null) continue;
+    const key = reminderScheduleKey(offset);
     out.push({ invoiceId: inv.id, number: inv.number, to: inv.customer.email, offset, key, daysLate: late });
   }
   return out;
 }
 
 export function nextReminderDate(inv: StudioInvoice, offsets: number[], today: string): string | null {
-  if (inv.kind !== 'invoice' || inv.status === 'paid' || inv.status === 'void' || calcTotals(inv).balanceDue <= 0) return null;
-  for (const o of offsets) {
-    if (inv.remindersSent.some((r) => r.startsWith(`overdue+${o}@`))) continue;
+  if (inv.kind !== 'invoice' || !inv.remindersEnabled || inv.status === 'paid' || inv.status === 'void' || calcTotals(inv).balanceDue <= 0) return null;
+  const useOffsets = inv.reminderOffsets?.length ? inv.reminderOffsets : offsets;
+  for (const o of parseReminderOffsets(useOffsets)) {
+    if (inv.remindersSent.some((r) => r === reminderScheduleKey(o) || r.startsWith(`${reminderScheduleKey(o)}@`))) continue;
     const d = new Date(`${inv.dueDate}T00:00:00Z`);
     if (Number.isNaN(d.getTime())) return null;
     d.setUTCDate(d.getUTCDate() + o);

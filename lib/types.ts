@@ -29,6 +29,9 @@ export interface Invoice {
   recurring?: boolean;
   lateFeePercent?: number;
   payScore?: number;
+  remindersEnabled?: boolean;
+  reminderOffsets?: string;
+  reminderLogs?: { kind: string; sentAt: string; sentTo: string }[];
   jobId?: string;
   jobTitle?: string;
   estimateId?: string;
@@ -69,6 +72,8 @@ export interface CreateInvoiceInput {
   items: LineItem[];
   recurring?: boolean;
   lateFeePercent?: number;
+  remindersEnabled?: boolean;
+  reminderOffsets?: string;
   clientId?: string;
   jobId?: string;
   linkEstimateId?: string;

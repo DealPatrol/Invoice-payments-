@@ -41,7 +41,7 @@ export default async function SharedStudioDoc({ params, searchParams }: {
           {paid === '1' && <div className="text-sm font-semibold text-green-600">Thanks! Your payment was submitted. Bank (ACH) payments can take a few days to clear.</div>}
         </div>
         <PublicActions token={token} kind={inv.kind} canPay={canPay} canRespond={canRespond} accent={inv.business.accentColor || '#4f46e5'}
-          payLabel={checkoutOn && !external ? 'Pay by card or bank' : 'Pay now'} externalPayUrl={checkoutOn ? undefined : external || undefined} />
+          payLabel={checkoutOn && !external ? 'Pay by card or bank' : 'Pay online'} externalPayUrl={checkoutOn ? undefined : external || undefined} />
       </div>
       <div className="mx-auto max-w-[860px] overflow-x-auto"><InvoiceDocument invoice={inv} today={today} /></div>
     </div>

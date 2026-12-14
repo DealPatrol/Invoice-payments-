@@ -16,6 +16,8 @@ const invoiceSchema = z.object({
   taxRate: z.number().min(0),
   recurring: z.boolean().optional(),
   lateFeePercent: z.number().min(0).max(100).optional(),
+  remindersEnabled: z.boolean().optional(),
+  reminderOffsets: z.string().max(80).optional(),
   items: z.array(z.object({
     description: z.string().min(1),
     quantity: z.number().positive(),

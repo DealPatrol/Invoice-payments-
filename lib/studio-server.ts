@@ -223,13 +223,53 @@ export async function loadPortal(token: string) {
   return { email: portal.email, docs: out };
 }
 
+function reminderAlreadyLogged(sent: readonly string[], entry: string): boolean {
+  const key = entry.split('@')[0];
+  return sent.some((item) => item === entry || item === key || (key.length > 0 && item.startsWith(`${key}@`)));
+}
+
+/** Writes remindersSent only if the row has not changed since it was read. */
+async function writeReminderList(doc: { id: string; updatedAt: Date; data: unknown }, sent: string[]): Promise<boolean> {
+  const inv = normalizeInvoice(doc.data as object);
+  const next = { ...inv, remindersSent: sent, updatedAt: new Date().toISOString() };
+  const { shareToken: _token, ...data } = next;
+  void _token;
+  const res = await prisma.studioDocument.updateMany({
+    where: { id: doc.id, updatedAt: doc.updatedAt },
+    data: { data: json(data) },
+  });
+  return res.count > 0;
+}
+
+/**
+ * Records the schedule day before the email goes out. Returns false when another
+ * run already claimed it, so two overlapping crons cannot both send.
+ */
+export async function claimReminder(docId: string, userId: string, entry: string): Promise<boolean> {
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const doc = await prisma.studioDocument.findFirst({ where: { id: docId, userId } });
+    if (!doc) return false;
+    const inv = normalizeInvoice(doc.data as object);
+    if (reminderAlreadyLogged(inv.remindersSent, entry)) return false;
+    if (await writeReminderList(doc, [...inv.remindersSent, entry])) return true;
+  }
+  return false;
+}
+
+/** Drops a claim when the provider rejected the email, so the next run can retry. */
+export async function releaseReminder(docId: string, userId: string, entry: string): Promise<void> {
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const doc = await prisma.studioDocument.findFirst({ where: { id: docId, userId } });
+    if (!doc) return;
+    const inv = normalizeInvoice(doc.data as object);
+    if (!inv.remindersSent.includes(entry)) return;
+    if (await writeReminderList(doc, inv.remindersSent.filter((item) => item !== entry))) return;
+  }
+}
+
 /** Marks automated reminders as sent on a document. */
 export async function markReminder(docId: string, userId: string, entry: string) {
-  const doc = await prisma.studioDocument.findFirst({ where: { id: docId, userId } });
-  if (!doc) return;
-  const inv = normalizeInvoice(doc.data as object);
-  if (inv.remindersSent.includes(entry)) return;
-  await writeDoc({ ...inv, remindersSent: [...inv.remindersSent, entry] });
+  await claimReminder(docId, userId, entry);
 }
 
 export async function allWorkspaces() {

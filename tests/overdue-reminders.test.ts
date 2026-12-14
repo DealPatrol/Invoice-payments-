@@ -172,4 +172,49 @@ describe('GET /api/cron/reminders', () => {
     await expect(response.json()).resolves.toMatchObject({ sent: 0, failed: 0 });
     expect(fetchMock).not.toHaveBeenCalled();
   });
+
+  it('keeps the log when the email was accepted but the invoice update fails', async () => {
+    vi.stubEnv('RESEND_API_KEY', 're_test');
+    vi.stubEnv('RESEND_FROM_EMAIL', 'Invoice Jot <billing@example.com>');
+    db.invoice.findMany.mockResolvedValue([{
+      id: 'inv_1',
+      invoiceNumber: 'INV-1',
+      payToken: 'tok',
+      status: 'sent',
+      currency: 'USD',
+      total: 80,
+      lateFeePercent: 0,
+      dueDate: utcDaysAgo(3),
+      reminderOffsets: '3,7,14',
+      client: { name: 'Ada', email: 'ada@example.com' },
+      reminderLogs: [],
+    }]);
+    db.invoice.update.mockRejectedValue(new Error('db down'));
+    const response = await call();
+    await expect(response.json()).resolves.toMatchObject({ sent: 1, failed: 1 });
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(db.reminderLog.deleteMany).not.toHaveBeenCalled();
+  });
+
+  it('releases the claim when the provider rejects the email', async () => {
+    vi.stubEnv('RESEND_API_KEY', 're_test');
+    vi.stubEnv('RESEND_FROM_EMAIL', 'Invoice Jot <billing@example.com>');
+    db.invoice.findMany.mockResolvedValue([{
+      id: 'inv_1',
+      invoiceNumber: 'INV-1',
+      payToken: 'tok',
+      status: 'sent',
+      currency: 'USD',
+      total: 80,
+      lateFeePercent: 0,
+      dueDate: utcDaysAgo(3),
+      reminderOffsets: '3,7,14',
+      client: { name: 'Ada', email: 'ada@example.com' },
+      reminderLogs: [],
+    }]);
+    fetchMock.mockResolvedValue({ ok: false, status: 500, json: async () => ({}) });
+    const response = await call();
+    await expect(response.json()).resolves.toMatchObject({ sent: 0, failed: 1 });
+    expect(db.reminderLog.deleteMany).toHaveBeenCalledWith({ where: { invoiceId: 'inv_1', scheduleKey: 'overdue+3' } });
+  });
 });

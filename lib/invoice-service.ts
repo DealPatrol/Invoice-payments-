@@ -3,6 +3,7 @@ import { isDemoMode } from './config';
 import { prisma } from './db';
 import { demoStore } from './demo-store';
 import { assertCanConvert, isChangeOrderStatus, isEstimateStatus, transitionChangeOrder } from './estimate-domain';
+import { formatReminderOffsets } from './reminders';
 import type { CreateInvoiceInput, DashboardStats, Invoice, InvoiceStatus } from './types';
 
 type PrismaInvoice = {
@@ -22,6 +23,9 @@ type PrismaInvoice = {
   recurring: boolean;
   lateFeePercent: number;
   payScore: number;
+  remindersEnabled?: boolean;
+  reminderOffsets?: string;
+  reminderLogs?: Array<{ kind: string; scheduleKey: string | null; sentTo: string; sentAt: Date }>;
   stripeSessionId: string | null;
   jobId?: string | null;
   job?: { id: string; title: string } | null;
@@ -60,6 +64,13 @@ function toInvoice(row: PrismaInvoice): Invoice {
     recurring: row.recurring,
     lateFeePercent: row.lateFeePercent,
     payScore: row.payScore,
+    remindersEnabled: row.remindersEnabled ?? false,
+    reminderOffsets: row.reminderOffsets || '3,7,14',
+    reminderLogs: row.reminderLogs?.map((log) => ({
+      kind: log.scheduleKey || log.kind,
+      sentAt: log.sentAt.toISOString(),
+      sentTo: log.sentTo,
+    })),
     jobId: row.jobId ?? undefined,
     jobTitle: row.job?.title,
     estimateId: row.convertedFrom?.id,
@@ -72,6 +83,7 @@ const invoiceInclude = {
   items: true,
   job: { select: { id: true, title: true } },
   convertedFrom: { select: { id: true, estimateNumber: true } },
+  reminderLogs: { orderBy: { sentAt: 'desc' as const } },
 } as const;
 
 export async function listInvoices(
@@ -178,6 +190,8 @@ export async function createInvoice(
         notes: input.notes || null,
         recurring: input.recurring ?? false,
         lateFeePercent: input.lateFeePercent ?? 0,
+        remindersEnabled: input.remindersEnabled ?? false,
+        reminderOffsets: formatReminderOffsets(input.reminderOffsets),
         items: {
           create: input.items.map((item) => ({
             description: item.description,
@@ -233,6 +247,25 @@ export async function updateInvoiceStatus(
   const row = await prisma.invoice.update({
     where: { id },
     data: { status, paidDate: status === 'paid' ? new Date() : undefined },
+    include: invoiceInclude,
+  });
+  return toInvoice(row);
+}
+
+export async function updateInvoiceReminders(
+  userId: string,
+  id: string,
+  input: { remindersEnabled?: boolean; reminderOffsets?: string }
+): Promise<Invoice | null> {
+  if (isDemoMode()) return demoStore.updateReminders(id, input);
+  const existing = await prisma.invoice.findFirst({ where: { id, userId } });
+  if (!existing) return null;
+  const row = await prisma.invoice.update({
+    where: { id },
+    data: {
+      ...(input.remindersEnabled !== undefined ? { remindersEnabled: input.remindersEnabled } : {}),
+      ...(input.reminderOffsets !== undefined ? { reminderOffsets: formatReminderOffsets(input.reminderOffsets) } : {}),
+    },
     include: invoiceInclude,
   });
   return toInvoice(row);

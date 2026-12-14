@@ -8,6 +8,7 @@ import {
 } from 'lucide-react';
 import { InvoiceDocument } from './InvoiceDocument';
 import { ProUpsell, usePlan } from '@/components/field/ProGate';
+import { ReminderSetupNote } from '@/components/reminders/SetupNote';
 import { isProTemplate } from '@/lib/lab-plan';
 import { CatalogPanel, ClientsPanel, Dashboard, StatusBadge } from './StudioPanels';
 import { BrandSwitcher, ExpensesTimePanel, PortalCard, TaxReportPanel, TrackingCard } from './SuitePanels';
@@ -25,6 +26,7 @@ import {
   advanceDate, amountDue, convertEstimate, displayStatus, generateDueRecurring, invoicesToCSV, recordPayment, reminderDraft, removePayment,
 } from '@/lib/studio-ops';
 import { isNativeIos } from '@/lib/native/platform';
+import { DEFAULT_REMINDER_OFFSETS, parseReminderOffsets } from '@/lib/reminders';
 import { guestInvoiceBlock, guestSignupHref, type GuestBlock } from '@/lib/guest-invoice';
 
 type Tab = 'dashboard' | 'edit' | 'invoices' | 'estimates' | 'clients' | 'items' | 'work' | 'tax' | 'profile';
@@ -261,7 +263,7 @@ export function InvoiceStudio() {
           <div className="flex flex-wrap gap-2">
             <button className="inline-flex items-center gap-2 rounded-md border border-gray-300 px-3 py-2 text-sm font-semibold text-gray-800" onClick={() => printPdf()}><Download size={16} />Download PDF</button>
             {draft.kind === 'invoice' && totals.balanceDue > 0 && payUrl && (
-              <a href={payUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 rounded-md px-4 py-2 text-sm font-bold text-white" style={{ background: draft.business.accentColor }}><CreditCard size={16} />Pay now</a>)}
+              <a href={payUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 rounded-md px-4 py-2 text-sm font-bold text-white" style={{ background: draft.business.accentColor }}><CreditCard size={16} />Pay online</a>)}
           </div>
         </div>
         <div className="mx-auto max-w-[860px] overflow-x-auto"><InvoiceDocument invoice={draft} today={today} allowProLayouts={proLayouts} /></div>
@@ -376,7 +378,7 @@ export function InvoiceStudio() {
   const startNew = (kind: DocKind = 'invoice', client?: StudioClient) => {
     if (kind === 'invoice' && stopGuest('save-new')) return;
     releaseDraftWork(draft, invoices, extras);
-    const inv = { ...newInvoice(profile, kind), brandId: extras.activeBrandId };
+    const inv = { ...newInvoice(profile, kind), brandId: extras.activeBrandId, reminderOffsets: extras.reminderOffsets.length ? [...extras.reminderOffsets] : [...DEFAULT_REMINDER_OFFSETS] };
     if (client) { inv.customer = { name: client.name, company: client.company, email: client.email, phone: client.phone, address: client.address }; inv.clientId = client.id; }
     setDraft(inv);
     setTab('edit');
@@ -386,7 +388,7 @@ export function InvoiceStudio() {
     if (inv.kind === 'invoice' && stopGuest('save-new')) return;
     const fresh = newInvoice(profile, inv.kind);
     setDraft({ ...inv, id: fresh.id, number: fresh.number, status: 'draft', estimateStatus: 'draft', issueDate: fresh.issueDate,
-      dueDate: addDays(fresh.issueDate, inv.termsDays), amountPaid: 0, payments: [], recurring: null, sentAt: '', remindersSent: [], shareToken: '', clientResponse: undefined,
+      dueDate: addDays(fresh.issueDate, inv.termsDays), amountPaid: 0, payments: [], recurring: null, sentAt: '', remindersSent: [], remindersEnabled: false, shareToken: '', clientResponse: undefined,
       convertedFromId: '', convertedToId: '', business: { ...profile }, createdAt: fresh.createdAt, updatedAt: fresh.updatedAt });
     setTab('edit');
     flash('Duplicated — remember to save');
@@ -694,10 +696,11 @@ export function InvoiceStudio() {
                   <input type="number" min={0} max={25} step={0.5} className={input} value={profile.lateFeePercent} onChange={(e) => persistProfile({ ...profile, lateFeePercent: Math.max(0, Number(e.target.value) || 0) })} /></div>
                 <div className="sm:col-span-2"><label className={label}>Default notes</label>
                   <textarea rows={2} className={input} value={profile.defaultNotes} onChange={(e) => persistProfile({ ...profile, defaultNotes: e.target.value })} /></div>
-                <div className="sm:col-span-2"><label className={label}>Overdue reminders (days after due, comma separated)</label>
+                <div className="sm:col-span-2"><label className={label}>Default overdue reminders for new invoices (days past due)</label>
                   <input className={input} defaultValue={extras.reminderOffsets.join(', ')} key={extras.reminderOffsets.join(',')}
-                    onBlur={(e) => { const o = [...new Set(e.target.value.split(',').map((v) => Math.round(Number(v))).filter((n) => n > 0 && n <= 365))].sort((x, y) => x - y); persistExtras({ ...extras, reminderOffsets: o.length ? o : [1, 7, 14, 30] }); }} />
-                  <p className="mt-1 text-xs text-[var(--text-muted)]">Daily job prepares reminder drafts. It only emails when STUDIO_REMINDERS_AUTO=true and the client is on the email allowlist.</p></div>
+                    onBlur={(e) => persistExtras({ ...extras, reminderOffsets: parseReminderOffsets(e.target.value) })} />
+                  <p className="mt-1 text-xs text-[var(--text-muted)]">New invoices start with this schedule and reminders off. Turn reminders on for each invoice you want emailed.</p>
+                  <div className="mt-2"><ReminderSetupNote /></div></div>
               </div>
               <div className="mt-4 flex flex-wrap gap-2">
                 <button className={btnPrimary} onClick={() => { setDraft({ ...draft, business: { ...profile } }); setTab('edit'); flash('Profile applied to current document'); }}>Apply to current document</button>
@@ -855,6 +858,19 @@ export function InvoiceStudio() {
                   {draft.kind === 'invoice' && (
                     <div><label className={label}>Online payment link (this invoice)</label>
                       <input className={input} placeholder={profile.paymentLinkUrl || 'https://buy.stripe.com/test_…'} value={draft.paymentLink} onChange={(e) => update({ paymentLink: e.target.value })} /></div>
+                  )}
+                  {draft.kind === 'invoice' && (
+                    <div className="sm:col-span-2">
+                      <label className="flex items-center gap-2 text-sm text-[var(--text)]">
+                        <input type="checkbox" checked={draft.remindersEnabled === true} onChange={(e) => update({ remindersEnabled: e.target.checked })} />
+                        Email overdue reminders for this invoice
+                      </label>
+                      <label className={label + ' mt-2'}>Days past due</label>
+                      <input className={input} defaultValue={(draft.reminderOffsets || DEFAULT_REMINDER_OFFSETS).join(', ')} key={`${draft.id}-${(draft.reminderOffsets || []).join(',')}`}
+                        aria-label="Reminder days past due"
+                        onBlur={(e) => update({ reminderOffsets: parseReminderOffsets(e.target.value) })} />
+                      <p className="mt-1 text-xs text-[var(--text-muted)]">Off until you turn it on. Default is 3, 7, and 14 days past due. A Pay online link is included when this invoice has one.</p>
+                    </div>
                   )}
                   <div className="sm:col-span-2"><label className={label}>Payment instructions</label><textarea rows={2} className={input} value={draft.paymentInstructions} onChange={(e) => update({ paymentInstructions: e.target.value })} /></div>
                   <div className="sm:col-span-2"><label className={label}>Notes</label><textarea rows={2} className={input} value={draft.notes} onChange={(e) => update({ notes: e.target.value })} /></div>

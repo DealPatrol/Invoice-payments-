@@ -25,7 +25,7 @@ Invoice Jot is invoicing for people who also run the job: site photos become est
 - Invoices CRUD with line items, tax, recurring & late-fee rules
 - **Client pay portal** (`/pay/[token]`) with QR code
 - **Stripe Checkout** one-click collection
-- Automated due/overdue reminders with Resend and optional late fees
+- Opt-in overdue reminders (off on each invoice until you turn them on; default 3, 7, and 14 days past due) via Resend when `RESEND_API_KEY` and `RESEND_FROM_EMAIL` are set
 - Revenue, collection-rate, and receivables-aging reports
 - E-invoice network integrations clearly labeled as roadmap
 - Stripe subscriptions and customer portal for $12 / $29 / $59 plans

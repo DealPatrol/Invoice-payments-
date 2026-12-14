@@ -7,6 +7,7 @@ const service = vi.hoisted(() => ({
   getInvoice: vi.fn(),
   listInvoices: vi.fn(),
   updateInvoiceStatus: vi.fn(),
+  updateInvoiceReminders: vi.fn(),
 }));
 
 vi.mock('@/lib/invoice-service', () => service);
@@ -40,10 +41,12 @@ const invoice = {
 
 describe('invoice CRUD routes', () => {
   beforeEach(() => {
+    vi.clearAllMocks();
     service.listInvoices.mockResolvedValue({ invoices: [invoice], mode: 'postgres' });
     service.createInvoice.mockResolvedValue({ invoice, mode: 'postgres' });
     service.getInvoice.mockResolvedValue(invoice);
     service.updateInvoiceStatus.mockResolvedValue({ ...invoice, status: 'sent' });
+    service.updateInvoiceReminders.mockResolvedValue({ ...invoice, remindersEnabled: true, reminderOffsets: '3,7,14' });
     service.deleteInvoice.mockResolvedValue(true);
   });
 
@@ -87,5 +90,19 @@ describe('invoice CRUD routes', () => {
     expect(service.getInvoice).toHaveBeenCalledWith('user-1', 'invoice-1');
     expect(service.updateInvoiceStatus).toHaveBeenCalledWith('user-1', 'invoice-1', 'sent');
     expect(service.deleteInvoice).toHaveBeenCalledWith('user-1', 'invoice-1');
+  });
+
+  it('saves an opt-in reminder schedule without changing status', async () => {
+    const context = { params: Promise.resolve({ id: 'invoice-1' }) };
+    const response = await update(new NextRequest('http://localhost', {
+      method: 'PATCH',
+      body: JSON.stringify({ remindersEnabled: true, reminderOffsets: '3, 7, 14' }),
+    }), context);
+    expect(response.status).toBe(200);
+    expect(service.updateInvoiceStatus).not.toHaveBeenCalled();
+    expect(service.updateInvoiceReminders).toHaveBeenCalledWith('user-1', 'invoice-1', {
+      remindersEnabled: true,
+      reminderOffsets: '3, 7, 14',
+    });
   });
 });

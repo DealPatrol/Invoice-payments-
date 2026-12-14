@@ -97,7 +97,7 @@ export default function PayPortalPage(props: { params: Promise<{ token: string }
               {lateFee > 0 && <p className="mt-3 rounded-lg bg-[var(--warning-soft)] px-3 py-2 text-xs text-[var(--warning)]">Includes {fmt(lateFee)} late fee ({invoice.lateFeePercent}%)</p>}
               <button type="button" onClick={payNow} disabled={paying}
                 className="mt-6 flex w-full items-center justify-center gap-2 rounded-[10px] bg-[var(--accent)] py-3 text-sm font-semibold text-[var(--on-accent)] shadow-[var(--shadow-md)] transition hover:bg-[var(--accent-hover)] disabled:opacity-50">
-                {paying ? <Loader2 className="animate-spin" size={18} /> : <CreditCard size={18} />}Pay {fmt(amountDue)}
+                {paying ? <Loader2 className="animate-spin" size={18} /> : <CreditCard size={18} />}Pay online
               </button>
               {error && <p className="mt-3 text-center text-sm text-[var(--danger)]">{error}</p>}
               {qr && (

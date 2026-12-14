@@ -83,6 +83,8 @@ model Invoice {
   lateFeePercent    Float         @default(0)
   payScore          Int           @default(70)
   stripeSessionId   String?       @unique
+  remindersEnabled  Boolean       @default(false)
+  reminderOffsets   String        @default("3,7,14")
   lastReminderAt    DateTime?
   createdAt         DateTime      @default(now())
   updatedAt         DateTime      @updatedAt
@@ -146,12 +148,14 @@ model ReminderLog {
   id        String   @id @default(cuid())
   invoiceId String
   invoice   Invoice  @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
-  kind      String
-  sentTo    String
-  sentAt    DateTime @default(now())
+  kind        String
+  scheduleKey String?
+  sentTo      String
+  sentAt      DateTime @default(now())
 
   @@index([invoiceId])
   @@unique([invoiceId, kind, sentAt])
+  @@unique([invoiceId, scheduleKey])
 }
 
 /// Invoice Studio: per-user settings, clients and catalog (JSON, last write wins).

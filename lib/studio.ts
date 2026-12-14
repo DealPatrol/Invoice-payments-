@@ -3,6 +3,7 @@
  * Works for any business with no account or database: profile, customers,
  * and invoices are stored in the browser (localStorage) and can be exported.
  */
+import { DEFAULT_REMINDER_OFFSETS } from './reminders';
 
 export type DiscountType = 'percent' | 'amount';
 export type StudioStatus = 'draft' | 'sent' | 'paid' | 'void';
@@ -118,6 +119,8 @@ export interface StudioInvoice {
   convertedToId: string;
   sentAt: string;
   remindersSent: string[];
+  remindersEnabled: boolean; // opt-in overdue email; off until the user turns it on
+  reminderOffsets: number[]; // days past due, default 3, 7, 14
   applyLateFee: boolean; // charge business.lateFeePercent once overdue
   clientResponse?: { action: 'accept' | 'decline'; name: string; at: string };
   brandId: string; // which business/brand issued it ('' = default)
@@ -281,6 +284,8 @@ export function newInvoice(profile: BusinessProfile, kind: DocKind = 'invoice', 
     convertedToId: '',
     sentAt: '',
     remindersSent: [],
+    remindersEnabled: false,
+    reminderOffsets: [...DEFAULT_REMINDER_OFFSETS],
     applyLateFee: false,
     shareToken: '',
     brandId: '',
@@ -355,6 +360,10 @@ export function normalizeInvoice(raw: Partial<StudioInvoice>): StudioInvoice {
     items: (raw.items ?? base.items).map((i) => ({ ...newLineItem(), ...i })),
     payments: raw.payments ?? [],
     remindersSent: raw.remindersSent ?? [],
+    remindersEnabled: raw.remindersEnabled === true,
+    reminderOffsets: Array.isArray(raw.reminderOffsets) && raw.reminderOffsets.length
+      ? raw.reminderOffsets
+      : [...DEFAULT_REMINDER_OFFSETS],
   } as StudioInvoice;
 }
 

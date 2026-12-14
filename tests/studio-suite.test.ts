@@ -92,13 +92,15 @@ describe('data-loss guards', () => {
 });
 
 describe('reminders and tracking', () => {
-  it('schedules only the newest reached offset, once', () => {
-    const inv = sent();
+  it('schedules only the newest reached offset, once, and only when the invoice opted in', () => {
+    expect(dueReminders([sent()], '2026-03-01', [3, 7, 14])).toEqual([]);
+    const inv = sent({ remindersEnabled: true, reminderOffsets: [] });
     expect(dueReminders([inv], '2026-01-31', [1, 7])).toEqual([]);
     const due = dueReminders([inv], '2026-02-09', [1, 7, 14]);
     expect(due.map((d) => d.offset)).toEqual([7]);
     expect(dueReminders([{ ...inv, remindersSent: ['overdue+7@2026-02-09'] }], '2026-02-10', [1, 7, 14])).toEqual([]);
     expect(dueReminders([{ ...inv, status: 'draft' }], '2026-03-01', [1])).toEqual([]);
+    expect(nextReminderDate(sent(), [1, 7, 14], '2026-02-05')).toBeNull();
     expect(nextReminderDate(inv, [1, 7, 14], '2026-02-05')).toBe('2026-02-08');
   });
   it('takes views from the server and unions reminder keys', () => {

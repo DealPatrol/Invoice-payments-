@@ -1,10 +1,14 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
-import { deleteInvoice, getInvoice, updateInvoiceStatus } from '@/lib/invoice-service';
+import { deleteInvoice, getInvoice, updateInvoiceReminders, updateInvoiceStatus } from '@/lib/invoice-service';
 import { getTenantId, UnauthorizedError } from '@/lib/tenant';
 
-const statusSchema = z.object({
-  status: z.enum(['draft', 'sent', 'pending', 'paid', 'overdue']),
+const patchSchema = z.object({
+  status: z.enum(['draft', 'sent', 'pending', 'paid', 'overdue']).optional(),
+  remindersEnabled: z.boolean().optional(),
+  reminderOffsets: z.string().max(80).optional(),
+}).refine((body) => body.status !== undefined || body.remindersEnabled !== undefined || body.reminderOffsets !== undefined, {
+  message: 'Nothing to update',
 });
 
 export async function GET(_request: NextRequest, props: { params: Promise<{ id: string }> }) {
@@ -29,9 +33,17 @@ export async function PATCH(request: NextRequest, props: { params: Promise<{ id:
   const params = await props.params;
   try {
     const userId = await getTenantId();
-    const body = await request.json();
-    const { status } = statusSchema.parse(body);
-    const invoice = await updateInvoiceStatus(userId, params.id, status);
+    const body = patchSchema.parse(await request.json());
+    let invoice = body.status ? await updateInvoiceStatus(userId, params.id, body.status) : await getInvoice(userId, params.id);
+    if (!invoice) {
+      return NextResponse.json({ error: 'Not found' }, { status: 404 });
+    }
+    if (body.remindersEnabled !== undefined || body.reminderOffsets !== undefined) {
+      invoice = await updateInvoiceReminders(userId, params.id, {
+        remindersEnabled: body.remindersEnabled,
+        reminderOffsets: body.reminderOffsets,
+      });
+    }
     if (!invoice) {
       return NextResponse.json({ error: 'Not found' }, { status: 404 });
     }

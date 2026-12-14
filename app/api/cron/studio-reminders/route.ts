@@ -3,7 +3,7 @@ import { appUrl } from '@/lib/config';
 import { reminderDraft } from '@/lib/studio-ops';
 import { reminderDelivery, sendReminderEmail } from '@/lib/studio-mail';
 import { dueReminders } from '@/lib/studio-suite';
-import { allWorkspaces, hasDatabase, markReminder, shareDocument, userDocuments } from '@/lib/studio-server';
+import { allWorkspaces, claimReminder, hasDatabase, releaseReminder, shareDocument, userDocuments } from '@/lib/studio-server';
 
 /**
  * Daily overdue reminders for Invoice Studio documents the user opted in.
@@ -35,12 +35,18 @@ export async function GET(request: NextRequest) {
         skipped.push({ number: r.number, to: r.to, reason: 'no email' });
         continue;
       }
+      const entry = `${r.key}@${today}`;
+      const claimed = await claimReminder(inv.id, ws.userId, entry);
+      if (!claimed) {
+        skipped.push({ number: r.number, to: r.to, reason: 'already claimed' });
+        continue;
+      }
       try {
         await sendReminderEmail({ to: r.to, subject: draft.subject, text: draft.body, replyTo: inv.business.email || undefined }, delivery.provider);
-        await markReminder(inv.id, ws.userId, `${r.key}@${today}`);
         console.info('[studio-reminders] sent', { number: r.number, scheduleKey: r.key, to: r.to });
         sent.push(r.number);
       } catch (e) {
+        await releaseReminder(inv.id, ws.userId, entry);
         skipped.push({ number: r.number, to: r.to, reason: e instanceof Error ? e.message : 'send failed' });
       }
     }

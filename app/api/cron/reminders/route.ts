@@ -80,8 +80,10 @@ export async function GET(request: NextRequest) {
         : '',
     });
 
+    let delivered = false;
     try {
       await sendReminderEmail({ to, subject: copy.subject, text: copy.text }, delivery.provider);
+      delivered = true;
       await prisma.invoice.update({
         where: { id: invoice.id },
         data: { lastReminderAt: now, ...(invoice.status !== 'overdue' ? { status: 'overdue' } : {}) },
@@ -89,8 +91,16 @@ export async function GET(request: NextRequest) {
       console.info('[invoice-reminders] sent', { invoiceNumber: invoice.invoiceNumber, scheduleKey, to });
       sent += 1;
     } catch (error) {
-      await prisma.reminderLog.deleteMany({ where: { invoiceId: invoice.id, scheduleKey } });
-      failures.push(`${invoice.invoiceNumber}: ${error instanceof Error ? error.message : 'send failed'}`);
+      const message = error instanceof Error ? error.message : 'send failed';
+      if (!delivered) {
+        await prisma.reminderLog.deleteMany({ where: { invoiceId: invoice.id, scheduleKey } });
+        failures.push(`${invoice.invoiceNumber}: ${message}`);
+      } else {
+        // The provider accepted the message. Keep the log so the next run does not send it again.
+        console.error('[invoice-reminders] sent but invoice update failed', { invoiceNumber: invoice.invoiceNumber, scheduleKey, message });
+        failures.push(`${invoice.invoiceNumber}: sent, follow-up update failed`);
+        sent += 1;
+      }
     }
   }
 

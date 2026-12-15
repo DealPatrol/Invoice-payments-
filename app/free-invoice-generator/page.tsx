@@ -33,6 +33,7 @@ export default async function FreeGeneratorPage({ searchParams }: { searchParams
         <div className="eyebrow">Free · no sign-up · nothing uploaded</div>
         <h1>Free invoice generator{tr ? ` for ${tr.pros}` : ''}</h1>
         <p className="lead">Fill in the form, then download a clean PDF invoice or estimate. {tr ? <>Sample {tr.name.toLowerCase()} lines are filled in; change them to your own prices. </> : null}Need a trade-specific starting point? <Link href="/templates">Browse templates</Link>.</p>
+        <p className="fine">Sorting the money that already hit the bank is separate. <Link href="/books">Books</Link> categorizes a CSV, and the <Link href="/bank-statement-converter">bank statement converter</Link> turns a text PDF into Excel, CSV, QuickBooks, or Xero.</p>
         <section style={{ borderTop: 0, paddingTop: 24 }}>
           <FreeInvoiceGenerator sample={tr ? tr.lines : null} />
         </section>

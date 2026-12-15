@@ -1,3 +1,4 @@
+import './iterator-polyfill';
 import { extractTextItems, getDocumentProxy } from 'unpdf';
 import { extractStatementWithModel, statementAiConfigured } from './ai';
 import { MODEL_MISS_MESSAGE, PASSWORD_PDF_MESSAGE, SCANNED_PDF_MESSAGE, UNREADABLE_PDF_MESSAGE } from './messages';

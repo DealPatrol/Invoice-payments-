@@ -25,7 +25,7 @@ export default function InvoicePaymentRemindersPage() {
         <div className="eyebrow">Overdue invoices</div>
         <h1>Invoice payment reminders</h1>
         <p className="lead">Turn reminders on for the invoices you want followed up. Invoice Jot emails the client 3, 7, and 14 days after the due date, and you can edit that schedule. Each reminder is sent once.</p>
-        <p className="fine">Reminders are off on every invoice until you opt in. They do not add a charge. The <Link href="/free-invoice-generator">free invoice generator</Link> and <Link href="/books">Books</Link> stay as they are.</p>
+        <p className="fine">Reminders are off on every invoice until you opt in. They do not add a charge. The <Link href="/free-invoice-generator">free invoice generator</Link>, <Link href="/books">Books</Link>, and the <Link href="/bank-statement-converter">bank statement converter</Link> stay as they are.</p>
         <section>
           <h2>How it works</h2>
           <div className="grid3">

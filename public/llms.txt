@@ -17,6 +17,15 @@ Publisher: Front Porch Growth. Support: support@invoicejot.com. Website: https:/
 - [Home](https://invoicejot.com/): What Invoice Jot is, features, pricing and FAQ
 - [Free invoice generator](https://invoicejot.com/free-invoice-generator): Make a PDF invoice or estimate in the browser. Download or print the first invoice with no account. An account is only for saving it, emailing it, or keeping more.
 - [Books](https://invoicejot.com/books): Upload a bank or credit card CSV, suggest Schedule C categories, approve them, and see a simple profit and loss. Free in the browser. No bank login.
+- [Bank statement converter](https://invoicejot.com/bank-statement-converter): Upload a text statement PDF and download CSV, Excel, QuickBooks (QBO or IIF), or Xero CSV. The first conversion needs no account. The file is not saved. Scanned PDFs need selectable text unless an assistant key is already configured.
+- [Chase statement to Excel](https://invoicejot.com/convert/chase-statement-to-excel)
+- [Bank of America statement to Excel](https://invoicejot.com/convert/bank-of-america-statement-to-excel)
+- [Wells Fargo statement to Excel](https://invoicejot.com/convert/wells-fargo-statement-to-excel)
+- [Citi statement to Excel](https://invoicejot.com/convert/citi-statement-to-excel)
+- [Capital One statement to Excel](https://invoicejot.com/convert/capital-one-statement-to-excel)
+- [Discover statement to Excel](https://invoicejot.com/convert/discover-statement-to-excel)
+- [American Express statement to Excel](https://invoicejot.com/convert/amex-statement-to-excel)
+- [U.S. Bank statement to Excel](https://invoicejot.com/convert/us-bank-statement-to-excel)
 - [Invoice payment reminders](https://invoicejot.com/invoice-payment-reminders): Opt-in overdue emails at 3, 7, and 14 days past due. Off on each invoice until you turn them on. Includes a Pay online link when the invoice has one.
 - [Schedule C category lookup](https://invoicejot.com/schedule-c-categories): Type a merchant and see a Schedule C line. Nothing is uploaded.
 - [QuickBooks alternative for the self-employed](https://invoicejot.com/quickbooks-alternative-for-self-employed): Sole proprietors and trades. Not affiliated with Intuit. Books does not add a price.

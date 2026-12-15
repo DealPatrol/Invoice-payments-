@@ -3,6 +3,7 @@ const nextConfig = {
   typescript: {
     ignoreBuildErrors: false,
   },
+  serverExternalPackages: ['unpdf'],
   async redirects() {
     return [
       { source: '/contact', destination: '/support', permanent: true },

@@ -3,12 +3,13 @@ import Link from 'next/link';
 import { SiteShell } from '@/components/marketing/SiteChrome';
 import { JsonLd } from '@/components/seo/JsonLd';
 import { MoreFreeTools } from '@/components/seo/ToolFunnel';
-import { SITE_URL, faqJsonLd } from '@/lib/seo/site';
+import { SITE_URL, faqJsonLd, socialMeta } from '@/lib/seo/site';
 
 export const metadata: Metadata = {
   title: 'Invoice payment reminders | Invoice Jot',
   description: 'Turn on overdue payment reminders per invoice. Invoice Jot emails at 3, 7, and 14 days past due, with a Pay online link when the invoice has one. Off until you opt in.',
   alternates: { canonical: `${SITE_URL}/invoice-payment-reminders` },
+  ...socialMeta('Invoice payment reminders | Invoice Jot', 'Turn on overdue payment reminders per invoice. Invoice Jot emails at 3, 7, and 14 days past due, with a Pay online link when the invoice has one. Off until you opt in.', '/invoice-payment-reminders'),
 };
 
 const FAQS = [

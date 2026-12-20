@@ -5,13 +5,14 @@ import { JsonLd } from '@/components/seo/JsonLd';
 import { StatementConverter } from '@/components/statements/Converter';
 import { STATEMENT_BANKS } from '@/lib/statements/banks';
 import { SCANNED_PDF_MESSAGE } from '@/lib/statements/messages';
-import { PRICING, SITE_URL, faqJsonLd, freeToolJsonLd } from '@/lib/seo/site';
+import { PRICING, SITE_URL, faqJsonLd, freeToolJsonLd, socialMeta } from '@/lib/seo/site';
 import { ToolFunnel } from '@/components/seo/ToolFunnel';
 
 export const metadata: Metadata = {
   title: 'Free bank statement converter: PDF to Excel, CSV, QuickBooks, Xero | Invoice Jot',
   description: 'Upload a bank or credit card statement PDF and download CSV, Excel, QuickBooks (QBO or IIF), or Xero CSV. The first conversion needs no account. Text PDFs are read with no paid AI. Files are not saved.',
   alternates: { canonical: `${SITE_URL}/bank-statement-converter` },
+  ...socialMeta('Free bank statement converter: PDF to Excel, CSV, QuickBooks, Xero | Invoice Jot', 'Upload a bank or credit card statement PDF and download CSV, Excel, QuickBooks (QBO or IIF), or Xero CSV. The first conversion needs no account. Text PDFs are read with no paid AI. Files are not saved.', '/bank-statement-converter'),
 };
 
 const FAQS = [

@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { SiteShell } from '@/components/marketing/SiteChrome';
 import { JsonLd } from '@/components/seo/JsonLd';
 import { ToolFunnel } from '@/components/seo/ToolFunnel';
-import { SITE_URL, freeToolJsonLd } from '@/lib/seo/site';
+import { SITE_URL, freeToolJsonLd, socialMeta } from '@/lib/seo/site';
 
 const DESCRIPTION =
   'Paste your past quotes with won or lost outcomes and see your win rate by price band, plus the price with the best expected profit for a new job. Free, runs in your browser.';
@@ -14,6 +14,7 @@ export const metadata: Metadata = {
   title: 'Quote Pricing Engine: price jobs from your past wins | Invoice Jot',
   description: DESCRIPTION,
   alternates: { canonical: `${SITE_URL}/pricing-engine` },
+  ...socialMeta('Quote Pricing Engine: price jobs from your past wins | Invoice Jot', DESCRIPTION, '/pricing-engine'),
 };
 
 export default function Page() {

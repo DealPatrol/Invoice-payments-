@@ -112,3 +112,12 @@ export const FREE_TOOLS = [
   { path: '/pricing-engine', name: 'Quote pricing engine', blurb: 'Find the price that wins jobs from your past quotes.' },
   { path: '/invoice-payment-reminders', name: 'Overdue payment reminders', blurb: 'Automatic emails at 3, 7 and 14 days late.' },
 ] as const;
+
+/** Page-level Open Graph + Twitter tags (a page's openGraph replaces the root one, so the image is repeated). */
+export function socialMeta(title: string, description: string, path: string) {
+  const images = [{ url: '/og.png', width: 1200, height: 630, alt: SITE_NAME }];
+  return {
+    openGraph: { title, description, url: `${SITE_URL}${path}`, type: 'website' as const, siteName: SITE_NAME, images },
+    twitter: { card: 'summary_large_image' as const, title, description, images: ['/og.png'] },
+  };
+}

@@ -28,14 +28,14 @@ export const metadata: Metadata = {
   },
   openGraph: {
     title: "Invoice Jot",
-    description: "Snap it. Say it. Send it, priced from your book.",
+    description: "Make the invoice on site. Your client taps Pay. Free to start, no card.",
     type: "website",
     images: [{ url: "/og.png", width: 1200, height: 630, alt: "Invoice Jot" }],
   },
   twitter: {
     card: "summary_large_image",
     title: "Invoice Jot",
-    description: "Snap it. Say it. Send it, priced from your book.",
+    description: "Make the invoice on site. Your client taps Pay. Free to start, no card.",
     images: ["/og.png"],
   },
 };

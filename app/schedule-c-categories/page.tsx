@@ -4,13 +4,14 @@ import { SiteShell } from '@/components/marketing/SiteChrome';
 import { JsonLd } from '@/components/seo/JsonLd';
 import { CategoryLookup } from '@/components/books/CategoryLookup';
 import { BOOK_CATEGORIES } from '@/lib/books/categories';
-import { SITE_URL, faqJsonLd, freeToolJsonLd } from '@/lib/seo/site';
+import { SITE_URL, faqJsonLd, freeToolJsonLd, socialMeta } from '@/lib/seo/site';
 import { ToolFunnel } from '@/components/seo/ToolFunnel';
 
 export const metadata: Metadata = {
   title: 'Schedule C Expense Categories | Invoice Jot',
   description: 'Free Schedule C category lookup for sole proprietors. Type a merchant or expense and see the matching line, from advertising and supplies to meals and utilities.',
   alternates: { canonical: `${SITE_URL}/schedule-c-categories` },
+  ...socialMeta('Schedule C Expense Categories | Invoice Jot', 'Free Schedule C category lookup for sole proprietors. Type a merchant or expense and see the matching line, from advertising and supplies to meals and utilities.', '/schedule-c-categories'),
 };
 
 const FAQS = [

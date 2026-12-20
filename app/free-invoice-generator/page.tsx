@@ -5,12 +5,13 @@ import { JsonLd } from '@/components/seo/JsonLd';
 import { ToolFunnel } from '@/components/seo/ToolFunnel';
 import { FreeInvoiceGenerator } from '@/components/seo/FreeInvoiceGenerator';
 import { tradeBySlug } from '@/lib/seo/trades';
-import { INVOICE_HOWTO_STEPS, SITE_URL, faqJsonLd, freeToolJsonLd, howToJsonLd } from '@/lib/seo/site';
+import { INVOICE_HOWTO_STEPS, SITE_URL, faqJsonLd, freeToolJsonLd, howToJsonLd, socialMeta } from '@/lib/seo/site';
 
 export const metadata: Metadata = {
   title: 'Free Invoice Generator: PDF Invoice, No Sign-Up | Invoice Jot',
   description: 'Create an invoice or estimate PDF in your browser. Free, no account, nothing uploaded. Add line items, tax and a payment link, then download.',
   alternates: { canonical: `${SITE_URL}/free-invoice-generator` },
+  ...socialMeta('Free Invoice Generator: PDF Invoice, No Sign-Up | Invoice Jot', 'Create an invoice or estimate PDF in your browser. Free, no account, nothing uploaded. Add line items, tax and a payment link, then download.', '/free-invoice-generator'),
 };
 
 const FAQS = [

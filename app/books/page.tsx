@@ -3,13 +3,14 @@ import Link from 'next/link';
 import { SiteShell } from '@/components/marketing/SiteChrome';
 import { JsonLd } from '@/components/seo/JsonLd';
 import { BooksApp } from '@/components/books/BooksApp';
-import { SITE_URL, faqJsonLd, freeToolJsonLd } from '@/lib/seo/site';
+import { SITE_URL, faqJsonLd, freeToolJsonLd, socialMeta } from '@/lib/seo/site';
 import { ToolFunnel } from '@/components/seo/ToolFunnel';
 
 export const metadata: Metadata = {
   title: 'Books: Schedule C categories from a bank CSV | Invoice Jot',
   description: 'Upload a bank or credit card CSV, get a Schedule C category for each transaction, and see a simple profit and loss. Free in your browser. No account and no bank login.',
   alternates: { canonical: `${SITE_URL}/books` },
+  ...socialMeta('Books: Schedule C categories from a bank CSV | Invoice Jot', 'Upload a bank or credit card CSV, get a Schedule C category for each transaction, and see a simple profit and loss. Free in your browser. No account and no bank login.', '/books'),
 };
 
 const FAQS = [

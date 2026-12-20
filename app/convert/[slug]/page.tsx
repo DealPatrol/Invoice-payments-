@@ -5,7 +5,7 @@ import { SiteShell } from '@/components/marketing/SiteChrome';
 import { JsonLd } from '@/components/seo/JsonLd';
 import { ToolFunnel } from '@/components/seo/ToolFunnel';
 import { bankBySlug, STATEMENT_BANKS } from '@/lib/statements/banks';
-import { SITE_URL, breadcrumbJsonLd, faqJsonLd } from '@/lib/seo/site';
+import { SITE_URL, breadcrumbJsonLd, faqJsonLd, socialMeta } from '@/lib/seo/site';
 
 export function generateStaticParams() {
   return STATEMENT_BANKS.map((bank) => ({ slug: bank.slug }));
@@ -21,6 +21,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     title: `Convert a ${bank.name} statement to Excel | Invoice Jot`,
     description: bank.description,
     alternates: { canonical: `${SITE_URL}/convert/${bank.slug}` },
+    ...socialMeta(`Convert a ${bank.name} statement to Excel | Invoice Jot`, bank.description, `/convert/${bank.slug}`),
   };
 }
 

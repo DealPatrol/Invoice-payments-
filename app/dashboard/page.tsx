@@ -90,6 +90,41 @@ export default function Dashboard() {
           <DemoBanner mode={mode} />
           <FieldWorkStrip />
 
+          {!invLoading && recent.length === 0 && (
+            <div
+              className="animate-in mb-8 rounded-[var(--radius-lg)] border p-6 shadow-[var(--shadow-sm)]"
+              style={{ background: COLORS.surface, borderColor: COLORS.accent }}
+            >
+              <p className="text-xs font-semibold uppercase tracking-wider" style={{ color: COLORS.accent }}>
+                Start here
+              </p>
+              <h2 className="mt-1 text-xl font-bold tracking-tight" style={{ color: COLORS.text }}>
+                Send your first invoice and get paid
+              </h2>
+              <ol className="mt-3 list-decimal space-y-1 pl-5 text-sm" style={{ color: COLORS.textMuted }}>
+                <li>Add the client and the work: one line per service or part.</li>
+                <li>Save it. Every invoice gets its own Pay link.</li>
+                <li>Text or email the link. Your client opens it on their phone and pays.</li>
+              </ol>
+              <div className="mt-4 flex flex-wrap gap-2">
+                <Link
+                  href="/invoices/create"
+                  className="rounded-lg px-5 py-2.5 text-sm font-bold"
+                  style={{ background: COLORS.accent, color: 'var(--on-accent)', boxShadow: 'var(--shadow-sm)' }}
+                >
+                  Create my first invoice
+                </Link>
+                <Link
+                  href="/estimates/new"
+                  className="rounded-lg border px-4 py-2.5 text-sm font-semibold"
+                  style={{ borderColor: 'var(--border)', color: COLORS.text }}
+                >
+                  Start from job photos instead
+                </Link>
+              </div>
+            </div>
+          )}
+
           {statsLoading ? (
             <div className="mb-8 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-5" aria-busy="true">{[0, 1, 2, 3, 4].map((i) => <div key={i} className="skeleton h-[108px]" />)}</div>
           ) : stats ? (

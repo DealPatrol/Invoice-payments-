@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { FREE_TOOLS } from '@/lib/seo/site';
 import './marketing.css';
 
 export function SiteHeader() {
@@ -12,14 +13,11 @@ export function SiteHeader() {
         </Link>
         <nav className="links" aria-label="Site">
           <Link href="/#how">How it works</Link>
-          <Link href="/#features">Features</Link>
-          <Link href="/books">Books</Link>
-          <Link href="/bank-statement-converter">Convert</Link>
-          <Link className="keep" href="/free-invoice-generator">Invoice</Link>
+          <Link className="keep" href="/free-invoice-generator">Free invoice</Link>
+          <Link href="/#tools">Free tools</Link>
           <Link className="web-only" href="/pricing">Pricing</Link>
-          <Link href="/#faq">FAQ</Link>
-          <Link className="keep" href="/sheets">Sheets</Link>
           <Link className="signin" href="/login">Sign in</Link>
+          <Link className="btn small keep" href="/login?signup=1">Start free</Link>
         </nav>
       </div>
     </header>
@@ -30,8 +28,31 @@ export function SiteFooter() {
   return (
     <footer>
       <div className="wrap">
-        © {new Date().getFullYear()} Invoice Jot · Estimates are drafts you review before sending; nothing here is legal or tax advice. ·{' '}
-        <span className="web-only"><Link href="/pricing">Pricing</Link> · </span><Link href="/books">Books</Link> · <Link href="/bank-statement-converter">Statement converter</Link> · <Link href="/invoice-payment-reminders">Payment reminders</Link> · <Link href="/schedule-c-categories">Schedule C lookup</Link> · <Link href="/quickbooks-alternative-for-self-employed">QuickBooks alternative</Link> · <Link href="/free-invoice-generator">Free invoice</Link> · <Link href="/sheets">Sheets</Link> · <Link href="/support">Support</Link> · <Link href="/privacy">Privacy</Link> · <Link href="/terms">Terms</Link> · <Link href="/login">Sign in</Link>
+        <div className="footer-grid">
+          <div>
+            <p><b>Invoice Jot</b>: make the invoice on site, and let clients pay with one tap.</p>
+            <p><Link className="btn small" href="/login?signup=1">Start free, no card</Link></p>
+          </div>
+          <nav aria-label="Free tools">
+            <b>Free tools</b>
+            {FREE_TOOLS.map((t) => (
+              <Link key={t.path} href={t.path}>{t.name}</Link>
+            ))}
+            <Link href="/sheets">Google Sheets add-on</Link>
+          </nav>
+          <nav aria-label="Invoice Jot">
+            <b>Invoice Jot</b>
+            <span className="web-only"><Link href="/pricing">Pricing</Link></span>
+            <Link href="/compare">Compare</Link>
+            <Link href="/quickbooks-alternative-for-self-employed">QuickBooks alternative</Link>
+            <Link href="/glossary">Glossary</Link>
+            <Link href="/support">Support</Link>
+            <Link href="/privacy">Privacy</Link>
+            <Link href="/terms">Terms</Link>
+            <Link href="/login">Sign in</Link>
+          </nav>
+        </div>
+        © {new Date().getFullYear()} Invoice Jot · Estimates are drafts you review before sending; nothing here is legal or tax advice.
       </div>
     </footer>
   );

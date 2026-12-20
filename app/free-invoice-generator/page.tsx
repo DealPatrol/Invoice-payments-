@@ -2,10 +2,10 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { SiteShell } from '@/components/marketing/SiteChrome';
 import { JsonLd } from '@/components/seo/JsonLd';
-import { AppCta } from '@/components/seo/AppCta';
+import { ToolFunnel } from '@/components/seo/ToolFunnel';
 import { FreeInvoiceGenerator } from '@/components/seo/FreeInvoiceGenerator';
 import { tradeBySlug } from '@/lib/seo/trades';
-import { INVOICE_HOWTO_STEPS, SITE_URL, faqJsonLd, howToJsonLd, softwareAppJsonLd } from '@/lib/seo/site';
+import { INVOICE_HOWTO_STEPS, SITE_URL, faqJsonLd, freeToolJsonLd, howToJsonLd } from '@/lib/seo/site';
 
 export const metadata: Metadata = {
   title: 'Free Invoice Generator: PDF Invoice, No Sign-Up | Invoice Jot',
@@ -18,7 +18,7 @@ const FAQS = [
   { q: 'Is my data uploaded anywhere?', a: 'The PDF is created in your browser and the draft is saved only in this browser’s local storage. It is uploaded only if you sign in and choose Save to my account.' },
   { q: 'When do I need an account?', a: 'Never for the first invoice. Download or print it with no account. Create an account only to save it to Invoice Jot, email it to a client, or keep more invoices.' },
   { q: 'Can I add a payment link?', a: 'Yes. Paste your own Stripe, Square, PayPal or Venmo link and it prints as a tappable “Pay online” link on the PDF. Clients pay you directly.' },
-  { q: 'How do I invoice from my phone?', a: 'Use the Invoice Jot iPhone app. It saves clients and items, converts estimates to invoices, tracks who has paid, and works offline.' },
+  { q: 'How do I invoice from my phone?', a: 'Open this page on your phone, or create a free Invoice Jot account and add it to your home screen. The account saves clients and items, turns estimates into invoices, and shows who has paid.' },
 ];
 
 export default async function FreeGeneratorPage({ searchParams }: { searchParams: Promise<{ trade?: string }> }) {
@@ -26,7 +26,7 @@ export default async function FreeGeneratorPage({ searchParams }: { searchParams
   const tr = sp.trade ? tradeBySlug(sp.trade) : undefined;
   return (
     <SiteShell>
-      <JsonLd data={softwareAppJsonLd({ '@type': 'WebApplication', operatingSystem: 'Any (web browser)', name: 'Invoice Jot Free Invoice Generator', url: `${SITE_URL}/free-invoice-generator` })} />
+      <JsonLd data={freeToolJsonLd({ name: 'Invoice Jot Free Invoice Generator', path: '/free-invoice-generator', description: 'Create an invoice or estimate PDF in your browser with no account. Add line items, tax and a payment link, then download.' })} />
       <JsonLd data={faqJsonLd(FAQS)} />
       <JsonLd data={howToJsonLd('How to make an invoice online for free', INVOICE_HOWTO_STEPS)} />
       <main className="wrap page">
@@ -46,7 +46,7 @@ export default async function FreeGeneratorPage({ searchParams }: { searchParams
             </details>
           ))}
         </section>
-        <AppCta heading="Invoice from the job site with Invoice Jot" />
+        <ToolFunnel current="/free-invoice-generator" heading="Send it, track it, get paid: save your invoices free" />
       </main>
     </SiteShell>
   );

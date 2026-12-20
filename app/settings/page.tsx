@@ -29,7 +29,7 @@ export default function SettingsPage() {
     <Page narrow>
       <PageHeader title="Settings" subtitle="Your business profile, billing, and integrations." />
       <div>
-        <Section icon={Building2} title="Business profile" desc="Name, logo, brand color, tax presets, and invoice template.">
+        <Section icon={Building2} title="Business profile" desc="Name, logo, brand color, payment link, tax presets, and invoice template.">
           <p className="text-sm text-[var(--text-muted)]">Edit your profile in Invoice Studio. Changes apply to new invoices right away.</p>
           <Link href="/studio?tab=profile" className={`${btnGhost} mt-4`}>Open business profile</Link>
         </Section>

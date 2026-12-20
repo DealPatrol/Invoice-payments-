@@ -2,14 +2,45 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { SiteShell } from '@/components/marketing/SiteChrome';
 import { PricingCards } from '@/components/marketing/PricingCards';
-import { foundingPilotLink } from '@/lib/config';
-import { SITE_URL } from '@/lib/seo/site';
+import { JsonLd } from '@/components/seo/JsonLd';
+import { MoreFreeTools } from '@/components/seo/ToolFunnel';
+import { LAB_PLANS, foundingPilotLink } from '@/lib/config';
+import { SITE_NAME, SITE_URL, faqJsonLd } from '@/lib/seo/site';
 
 export const metadata: Metadata = {
-  title: 'Invoice Jot | Photo estimates priced from your own book',
+  title: 'Invoice Jot | Invoice from the job, get paid with one tap',
   description:
-    'Snap the job, talk or type what it needs, and send an itemized estimate priced from your own price book. One tap to invoice.',
+    'Invoicing for contractors and service pros. Make an itemized invoice on your phone, add your own Stripe, Square or PayPal link, and let clients pay with one tap. Free to start, no card.',
   alternates: { canonical: `${SITE_URL}/` },
+  openGraph: {
+    title: 'Invoice Jot | Invoice from the job, get paid with one tap',
+    description: 'Make the invoice on site. Your client taps Pay. Free to start, no card.',
+    url: `${SITE_URL}/`,
+    type: 'website',
+    images: [{ url: '/og.png', width: 1200, height: 630, alt: 'Invoice Jot' }],
+  },
+};
+
+const FAQS = [
+  { q: 'How do I get paid?', a: 'Add your own payment link (Stripe, Square, PayPal and so on) in settings. It shows as a Pay button on your invoices, and the money goes to you, not to us. Built-in card payouts are on the roadmap.' },
+  { q: 'Does the app decide my prices?', a: 'No. The draft works out the lines, quantities and labor hours. Prices come from your price book and your settings. If an item isn’t in your book, the line is marked “needs your price” instead of guessed.' },
+  { q: 'How accurate is it?', a: 'As accurate as your price book, plus a draft you always review before sending. We’ll only publish accuracy numbers once we’ve measured them on real jobs.' },
+  { q: 'Which trades does it work for?', a: 'Service-call and small-job work: HVAC, plumbing, electrical, handyman, landscaping, fencing, painting and small roofing repairs.' },
+  { q: 'Is there an iPhone app?', a: 'Invoice Jot runs in your phone’s browser today and can be added to your home screen. A native iOS app is next.' },
+  { q: 'What happens after the Pro trial?', a: 'No card is needed to start. If you add a card during the trial, it is charged on day 15 unless you cancel. If you don’t, Pro ends on day 15 and you drop to Free. You can cancel anytime. You’re never locked out of your own estimates and invoices.' },
+  { q: 'Can I cancel?', a: 'Yes, anytime. Your plan stays active until the end of the period you paid for.' },
+];
+
+const APP_JSON_LD = {
+  '@context': 'https://schema.org',
+  '@type': 'WebApplication',
+  name: SITE_NAME,
+  url: `${SITE_URL}/`,
+  description: 'Invoices and estimates for contractors and service pros, with your own payment link on every invoice.',
+  applicationCategory: 'BusinessApplication',
+  operatingSystem: 'Any (web browser)',
+  offers: LAB_PLANS.map((p) => ({ '@type': 'Offer', name: p.name, price: String(p.price), priceCurrency: 'USD' })),
+  publisher: { '@type': 'Organization', name: SITE_NAME, url: SITE_URL },
 };
 
 const LAYOUTS = [
@@ -26,17 +57,18 @@ const LAYOUTS = [
 export default function HomePage() {
   return (
     <SiteShell>
+      <JsonLd data={APP_JSON_LD} />
+      <JsonLd data={faqJsonLd(FAQS)} />
       <main className="wrap">
         <div className="hero">
           <div>
-            <div className="eyebrow">For HVAC, plumbing, electrical, handyman &amp; landscaping pros</div>
-            <h1>Snap it. Say it. Send it, priced from <em>your</em> book.</h1>
-            <p className="lead">Invoice Jot turns job photos and a few notes into an itemized estimate built on your own prices. Your client approves it on their phone, and it becomes an invoice in one tap.</p>
+            <div className="eyebrow">Invoicing for HVAC, plumbing, electrical, handyman &amp; landscaping pros</div>
+            <h1>Invoice from the driveway. Get paid with <em>one tap</em>.</h1>
+            <p className="lead">Make an itemized invoice on your phone before you leave the job. Your client taps Pay on your own Stripe, Square or PayPal link, and the money goes straight to you.</p>
             <div className="cta-row">
-              <Link className="btn" href="/free-invoice-generator">Make an invoice, no account</Link>
-              <Link className="btn ghost" href="/login?signup=1">Start free: 3 photo estimates a month</Link>
+              <Link className="btn" href="/login?signup=1">Start free, no card</Link>
             </div>
-            <p className="fine">Download or print your first invoice with no account. Sign up to save it, send it, or keep more. Try Pro free for 14 days. No card needed. Cancel anytime. <Link href="/pricing">See plans</Link>.</p>
+            <p className="fine">Just need one invoice? <Link href="/free-invoice-generator">Make it here with no account</Link>. Free plan: unlimited invoices and estimates. Try Pro free for 14 days. <Link href="/pricing">See plans</Link>.</p>
           </div>
           <div className="card" aria-label="Example estimate">
             <div className="est-head"><b>Estimate EST-0142</b><span className="muted">Condenser fan motor</span></div>
@@ -51,11 +83,12 @@ export default function HomePage() {
 
         <section>
           <div className="eyebrow">The problem</div>
-          <h2>Estimating eats your evenings.</h2>
+          <h2>Paperwork eats your evenings. Late payers eat your cash.</h2>
           <div className="grid2 problem">
             <ul className="plain">
               <li>You write the quote at the kitchen table after a 10-hour day, and the client has already called someone else.</li>
               <li>Generic invoice apps make you type every line, every time.</li>
+              <li>Clients say the check is in the mail, and you spend weeks chasing it by text.</li>
             </ul>
             <ul className="plain">
               <li>&quot;Market price&quot; guesses can come in under what the work really costs in your town, and you eat the difference.</li>
@@ -68,9 +101,9 @@ export default function HomePage() {
           <div className="eyebrow">How it works</div>
           <h2>Three steps, one visit.</h2>
           <div className="grid3">
-            <div className="step"><div className="num">1</div><h3>Snap &amp; say</h3><p>Take a few photos and describe the job: &quot;Fan motor&apos;s seized, cap&apos;s swollen.&quot; Type it or use your phone&apos;s dictation.</p></div>
+            <div className="step"><div className="num">1</div><h3>Snap &amp; say, or just type</h3><p>Type the lines, or take a few photos and describe the job: &quot;Fan motor&apos;s seized, cap&apos;s swollen.&quot; Invoice Jot drafts the lines from your price book.</p></div>
             <div className="step"><div className="num">2</div><h3>Review the draft</h3><p>You get grouped line items with quantities and labor hours, priced from your book. Anything it can&apos;t price is flagged for you.</p></div>
-            <div className="step"><div className="num">3</div><h3>Send, approve, invoice</h3><p>Text the link. Your client approves on their phone, and one tap turns the approved estimate into the invoice.</p></div>
+            <div className="step"><div className="num">3</div><h3>Send, approve, get paid</h3><p>Text the link. Your client approves on their phone, one tap turns it into the invoice, and the Pay button sends the money to you.</p></div>
           </div>
         </section>
 
@@ -115,24 +148,22 @@ export default function HomePage() {
         <section id="faq">
           <div className="eyebrow">FAQ</div>
           <h2>Straight answers.</h2>
-          <details><summary>Does the app decide my prices?</summary><p>No. The draft works out the lines, quantities and labor hours. Prices come from your price book and your settings. If an item isn&apos;t in your book, the line is marked &quot;needs your price&quot; instead of guessed.</p></details>
-          <details><summary>How accurate is it?</summary><p>As accurate as your price book, plus a draft you always review before sending. We&apos;ll only publish accuracy numbers once we&apos;ve measured them on real jobs.</p></details>
-          <details><summary>Which trades does it work for?</summary><p>Service-call and small-job work: HVAC, plumbing, electrical, handyman, landscaping, fencing, painting and small roofing repairs.</p></details>
-          <details><summary>How do I get paid?</summary><p>Add your own payment link (Stripe, Square, PayPal and so on) in settings. It shows as a Pay button on your invoices, and the money goes to you, not to us. Built-in card payouts are on the roadmap.</p></details>
-          <details><summary>Is there an iPhone app?</summary><p>Invoice Jot runs in your phone&apos;s browser today and can be added to your home screen. A native iOS app is next.</p></details>
-          <details><summary>What happens after the Pro trial?</summary><p>No card is needed to start. If you add a card during the trial, it is charged on day 15 unless you cancel. If you don&apos;t, Pro ends on day 15 and you drop to Free. You can cancel anytime. You&apos;re never locked out of your own estimates and invoices.</p></details>
-          <details><summary>Can I cancel?</summary><p>Yes, anytime. Your plan stays active until the end of the period you paid for.</p></details>
+          {FAQS.map((f) => (
+            <details key={f.q}><summary>{f.q}</summary><p>{f.a}</p></details>
+          ))}
         </section>
 
         <section className="closing" id="pilot">
           <div className="eyebrow">Built in Hanceville, Alabama for the trades</div>
-          <h2>Price the job before you leave the driveway.</h2>
-          <p className="muted">Founding pilot for the first 25 shops: Pro at $19/mo for your first 12 months.</p>
+          <h2>Send the invoice before you leave the driveway.</h2>
+          <p className="muted">Start free with no card. Founding pilot for the first 25 shops: Pro at $19/mo for your first 12 months.</p>
           <div className="cta-row" style={{ justifyContent: 'center' }}>
-            <a className="btn" href={foundingPilotLink()} rel="noopener">Join the founding pilot</a>
-            <Link className="btn ghost" href="/pricing">See plans</Link>
+            <Link className="btn" href="/login?signup=1">Start free, no card</Link>
+            <a className="btn ghost" href={foundingPilotLink()} rel="noopener">Join the founding pilot</a>
           </div>
         </section>
+
+        <MoreFreeTools current="/" />
       </main>
     </SiteShell>
   );

@@ -4,7 +4,8 @@ import { SiteShell } from '@/components/marketing/SiteChrome';
 import { JsonLd } from '@/components/seo/JsonLd';
 import { CategoryLookup } from '@/components/books/CategoryLookup';
 import { BOOK_CATEGORIES } from '@/lib/books/categories';
-import { SITE_URL, faqJsonLd } from '@/lib/seo/site';
+import { SITE_URL, faqJsonLd, freeToolJsonLd } from '@/lib/seo/site';
+import { ToolFunnel } from '@/components/seo/ToolFunnel';
 
 export const metadata: Metadata = {
   title: 'Schedule C Expense Categories | Invoice Jot',
@@ -21,6 +22,7 @@ const FAQS = [
 export default function ScheduleCCategoriesPage() {
   return (
     <SiteShell>
+      <JsonLd data={freeToolJsonLd({ name: 'Schedule C Expense Category Lookup', path: '/schedule-c-categories', description: 'Type a merchant or an expense and see the Schedule C line a sole proprietor would usually use. Runs in your browser.' })} />
       <JsonLd data={faqJsonLd(FAQS)} />
       <main className="wrap page">
         <div className="eyebrow">Free tool · Schedule C</div>
@@ -56,6 +58,7 @@ export default function ScheduleCCategoriesPage() {
           ))}
           <p><Link href="/quickbooks-alternative-for-self-employed">QuickBooks alternative for the self-employed</Link></p>
         </section>
+        <ToolFunnel current="/schedule-c-categories" heading="Self-employed? Send the invoice and get paid by tap." />
       </main>
     </SiteShell>
   );

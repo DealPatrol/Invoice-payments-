@@ -47,7 +47,7 @@ function Shell({ children, isPrintView = false }: { children: React.ReactNode; i
   const open = openPath === pathname;
   const setOpen = (value: boolean) => setOpenPath(value ? pathname : null);
 
-  const isMarketingPage = ['/', '/pricing', '/plans', '/welcome', '/privacy', '/terms', '/sheets', '/support', '/compare', '/glossary', '/free-invoice-generator', '/templates', '/books', '/schedule-c-categories', '/quickbooks-alternative-for-self-employed', '/invoice-payment-reminders', '/bank-statement-converter'].includes(pathname) || pathname.startsWith('/templates/') || pathname.startsWith('/convert/');
+  const isMarketingPage = ['/', '/pricing', '/plans', '/welcome', '/privacy', '/terms', '/sheets', '/support', '/compare', '/glossary', '/free-invoice-generator', '/templates', '/books', '/schedule-c-categories', '/quickbooks-alternative-for-self-employed', '/invoice-payment-reminders', '/bank-statement-converter', '/pricing-engine'].includes(pathname) || pathname.startsWith('/templates/') || pathname.startsWith('/convert/');
   const isPublicPage = isMarketingPage || pathname === '/login' || pathname.startsWith('/pay/') || pathname.startsWith('/i/') || pathname.startsWith('/portal/') || pathname.startsWith('/estimate/') || isPrintView;
 
   if (isPublicPage) return children;

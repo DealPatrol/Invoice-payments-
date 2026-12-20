@@ -686,7 +686,7 @@ export function InvoiceStudio() {
                     <button className={btnSm} onClick={() => persistProfile({ ...profile, taxPresets: [...profile.taxPresets, { name: '', rate: 0 }] })}><Plus size={13} />Preset</button>
                   </div></div>
                 <div className="sm:col-span-2"><label className={label}>Default online payment link (e.g. Stripe Payment Link)</label>
-                  <input className={input} placeholder="https://buy.stripe.com/test_…" value={profile.paymentLinkUrl} onChange={(e) => persistProfile({ ...profile, paymentLinkUrl: e.target.value })} /></div>
+                  <input className={input} placeholder="https://buy.stripe.com/…" value={profile.paymentLinkUrl} onChange={(e) => persistProfile({ ...profile, paymentLinkUrl: e.target.value })} /></div>
                 <div className="sm:col-span-2"><label className={label}>Address</label>
                   <textarea rows={2} className={input} value={profile.address} onChange={(e) => persistProfile({ ...profile, address: e.target.value })} /></div>
                 <div className="sm:col-span-2"><label className={label}>Default payment instructions</label>
@@ -857,7 +857,7 @@ export function InvoiceStudio() {
                   <div><label className={label}>Shipping / delivery</label><input type="number" step="0.01" className={input} value={draft.shipping} onChange={(e) => update({ shipping: Number(e.target.value) })} /></div>
                   {draft.kind === 'invoice' && (
                     <div><label className={label}>Online payment link (this invoice)</label>
-                      <input className={input} placeholder={profile.paymentLinkUrl || 'https://buy.stripe.com/test_…'} value={draft.paymentLink} onChange={(e) => update({ paymentLink: e.target.value })} /></div>
+                      <input className={input} placeholder={profile.paymentLinkUrl || 'https://buy.stripe.com/…'} value={draft.paymentLink} onChange={(e) => update({ paymentLink: e.target.value })} /></div>
                   )}
                   {draft.kind === 'invoice' && (
                     <div className="sm:col-span-2">

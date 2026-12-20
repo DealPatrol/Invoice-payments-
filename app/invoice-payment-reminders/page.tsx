@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { SiteShell } from '@/components/marketing/SiteChrome';
 import { JsonLd } from '@/components/seo/JsonLd';
+import { MoreFreeTools } from '@/components/seo/ToolFunnel';
 import { SITE_URL, faqJsonLd } from '@/lib/seo/site';
 
 export const metadata: Metadata = {
@@ -25,7 +26,11 @@ export default function InvoicePaymentRemindersPage() {
         <div className="eyebrow">Overdue invoices</div>
         <h1>Invoice payment reminders</h1>
         <p className="lead">Turn reminders on for the invoices you want followed up. Invoice Jot emails the client 3, 7, and 14 days after the due date, and you can edit that schedule. Each reminder is sent once.</p>
-        <p className="fine">Reminders are off on every invoice until you opt in. They do not add a charge. The <Link href="/free-invoice-generator">free invoice generator</Link>, <Link href="/books">Books</Link>, and the <Link href="/bank-statement-converter">bank statement converter</Link> stay as they are.</p>
+        <p className="fine">Reminders are off on every invoice until you opt in. They do not add a charge.</p>
+        <div className="cta-row">
+          <Link className="btn" href="/login?signup=1">Start free and turn reminders on</Link>
+          <Link className="btn ghost" href="/free-invoice-generator">Make one invoice, no account</Link>
+        </div>
         <section>
           <h2>How it works</h2>
           <div className="grid3">
@@ -35,9 +40,9 @@ export default function InvoicePaymentRemindersPage() {
           </div>
         </section>
         <section>
-          <h2>Email has to be set up</h2>
-          <p>The daily job uses the email provider already in Invoice Jot. It sends only when <code>RESEND_API_KEY</code> and <code>RESEND_FROM_EMAIL</code> are set. Until then the app shows that reminders are inactive, and the job records nothing as sent.</p>
-          <p><Link className="btn" href="/login?signup=1">Sign in to turn reminders on</Link></p>
+          <h2>You stay in control</h2>
+          <p>Reminders go out once a day from Invoice Jot&apos;s email service. If email is not active on your account, the invoice says so and nothing is sent or logged as sent.</p>
+          <p><Link className="btn" href="/login?signup=1">Start free, no card</Link></p>
         </section>
         <section>
           <h2>Questions</h2>
@@ -45,6 +50,7 @@ export default function InvoicePaymentRemindersPage() {
             <details key={item.q}><summary>{item.q}</summary><p>{item.a}</p></details>
           ))}
         </section>
+        <MoreFreeTools current="/invoice-payment-reminders" />
       </main>
     </SiteShell>
   );

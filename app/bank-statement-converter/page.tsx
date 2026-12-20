@@ -5,7 +5,8 @@ import { JsonLd } from '@/components/seo/JsonLd';
 import { StatementConverter } from '@/components/statements/Converter';
 import { STATEMENT_BANKS } from '@/lib/statements/banks';
 import { SCANNED_PDF_MESSAGE } from '@/lib/statements/messages';
-import { PRICING, SITE_URL, faqJsonLd } from '@/lib/seo/site';
+import { PRICING, SITE_URL, faqJsonLd, freeToolJsonLd } from '@/lib/seo/site';
+import { ToolFunnel } from '@/components/seo/ToolFunnel';
 
 export const metadata: Metadata = {
   title: 'Free bank statement converter: PDF to Excel, CSV, QuickBooks, Xero | Invoice Jot',
@@ -24,6 +25,7 @@ const FAQS = [
 export default function BankStatementConverterPage() {
   return (
     <SiteShell>
+      <JsonLd data={freeToolJsonLd({ name: 'Invoice Jot Bank Statement Converter', path: '/bank-statement-converter', description: 'Convert a bank or credit card statement PDF to CSV, Excel, QuickBooks (QBO or IIF) or Xero CSV. The statement is read once and not stored.' })} />
       <JsonLd data={faqJsonLd(FAQS)} />
       <main className="wrap page">
         <div className="eyebrow">Free · first statement · no account</div>
@@ -56,6 +58,7 @@ export default function BankStatementConverterPage() {
             <details key={item.q}><summary>{item.q}</summary><p>{item.a}</p></details>
           ))}
         </section>
+        <ToolFunnel current="/bank-statement-converter" heading="Statements sorted. Now get paid faster." />
       </main>
     </SiteShell>
   );

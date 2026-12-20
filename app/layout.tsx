@@ -6,15 +6,16 @@ import { PwaSupport } from "@/components/PwaSupport";
 import { themeScript } from "@/components/ThemeToggle";
 import { NativeBridge } from "@/components/native/NativeBridge";
 import { NATIVE_FLAG_SCRIPT } from "@/lib/native/platform";
+import { SITE_URL } from "@/lib/seo/site";
 import "./globals.css";
 
 const inter = Inter({ subsets: ["latin"], display: "swap", variable: "--font-inter" });
 const fraunces = Fraunces({ subsets: ["latin"], display: "swap", variable: "--font-serif" });
 
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXTAUTH_URL || "https://invoice-payments-two.vercel.app"),
+  metadataBase: new URL(SITE_URL),
   title: "Invoice Jot",
-  description: "Photo estimates priced from your own price book, one-tap invoices, and client approval links for contractors.",
+  description: "Invoices and estimates for contractors and service pros. Make the invoice on site, add your own payment link, and let clients pay with one tap.",
   applicationName: "Invoice Jot",
   manifest: "/manifest.webmanifest",
   appleWebApp: {

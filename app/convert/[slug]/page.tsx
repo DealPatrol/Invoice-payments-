@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { SiteShell } from '@/components/marketing/SiteChrome';
 import { JsonLd } from '@/components/seo/JsonLd';
+import { ToolFunnel } from '@/components/seo/ToolFunnel';
 import { bankBySlug, STATEMENT_BANKS } from '@/lib/statements/banks';
 import { SITE_URL, breadcrumbJsonLd, faqJsonLd } from '@/lib/seo/site';
 
@@ -70,6 +71,7 @@ export default async function ConvertBankPage({ params }: { params: Promise<{ sl
             <details key={item.q}><summary>{item.q}</summary><p>{item.a}</p></details>
           ))}
         </section>
+        <ToolFunnel current={`/convert/${bank.slug}`} heading="Your statement is sorted. Now get paid faster." />
       </main>
     </SiteShell>
   );

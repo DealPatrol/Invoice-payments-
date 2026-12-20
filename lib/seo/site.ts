@@ -81,3 +81,34 @@ export const INVOICE_HOWTO_STEPS = [
   { name: 'Add tax, discount or deposit', text: 'Set the tax rate and any discount or deposit; totals update instantly.' },
   { name: 'Send the PDF', text: 'Tap Send to share the invoice PDF by text, email, AirDrop or Save to Files, then mark it paid when the money arrives.' },
 ];
+
+/**
+ * JSON-LD for a free in-browser tool page (WebApplication). The tool itself is free, so the only offer is $0.
+ * No ratings: we only publish what is true on the page.
+ */
+export function freeToolJsonLd({ name, path, description }: { name: string; path: string; description: string }) {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'WebApplication',
+    name,
+    url: `${SITE_URL}${path}`,
+    description,
+    applicationCategory: 'BusinessApplication',
+    operatingSystem: 'Any (web browser)',
+    browserRequirements: 'Requires JavaScript',
+    isAccessibleForFree: true,
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+    publisher: { '@type': 'Organization', name: SITE_NAME, url: SITE_URL },
+  };
+}
+
+/** Free tools that link to each other (internal links for SEO, and a way back to the core app). */
+export const FREE_TOOLS = [
+  { path: '/free-invoice-generator', name: 'Free invoice generator', blurb: 'Make a PDF invoice or estimate with no account.' },
+  { path: '/templates', name: 'Invoice templates by trade', blurb: 'Plumbing, HVAC, lawn care, cleaning and 30+ more.' },
+  { path: '/bank-statement-converter', name: 'Bank statement converter', blurb: 'Statement PDF to Excel, CSV, QuickBooks or Xero.' },
+  { path: '/books', name: 'Books: categorize a CSV', blurb: 'Sort bank transactions into Schedule C lines.' },
+  { path: '/schedule-c-categories', name: 'Schedule C category lookup', blurb: 'Type a merchant, see the Schedule C line.' },
+  { path: '/pricing-engine', name: 'Quote pricing engine', blurb: 'Find the price that wins jobs from your past quotes.' },
+  { path: '/invoice-payment-reminders', name: 'Overdue payment reminders', blurb: 'Automatic emails at 3, 7 and 14 days late.' },
+] as const;

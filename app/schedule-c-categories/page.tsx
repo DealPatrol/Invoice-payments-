@@ -28,7 +28,7 @@ export default function ScheduleCCategoriesPage() {
       <main className="wrap page">
         <div className="eyebrow">Free tool · Schedule C</div>
         <h1>Schedule C expense category lookup</h1>
-        <p className="lead">Type a merchant or an expense. Invoice Jot shows the Schedule C line a sole proprietor would usually use. For a full statement, <Link href="/books">upload a CSV in Books</Link>.</p>
+        <p className="lead">Type a merchant or an expense. Invoice Jot shows the Schedule C line a sole proprietor would usually use. For a full statement, <Link href="/books">upload a CSV in Books</Link>. To estimate a quarterly payment from net income, use the <Link href="/quarterly-estimated-tax-calculator">quarterly estimated tax calculator</Link>.</p>
         <section style={{ borderTop: 0, paddingTop: 12 }}>
           <CategoryLookup />
         </section>

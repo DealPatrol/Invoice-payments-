@@ -35,6 +35,7 @@ model User {
   sitePhotos           SitePhoto[]
   appleSubscriptions   AppleSubscription[]
   sheetsLinks          SheetsLink[]
+  taxDeadlineReminder  TaxDeadlineReminder?
 }
 
 model Client {
@@ -411,4 +412,26 @@ model SheetsWaitlist {
   email     String   @unique
   source    String   @default("sheets")
   createdAt DateTime @default(now())
+}
+
+/// Optional email reminder a week before each IRS estimated-tax deadline. Off until the user opts in.
+model TaxDeadlineReminder {
+  userId    String   @id
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  enabled   Boolean  @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  logs      TaxDeadlineReminderLog[]
+}
+
+model TaxDeadlineReminderLog {
+  id        String              @id @default(cuid())
+  userId    String
+  reminder  TaxDeadlineReminder @relation(fields: [userId], references: [userId], onDelete: Cascade)
+  dueDate   String
+  sentTo    String
+  sentAt    DateTime            @default(now())
+
+  @@unique([userId, dueDate])
+  @@index([dueDate])
 }

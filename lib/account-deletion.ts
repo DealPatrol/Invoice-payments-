@@ -25,6 +25,7 @@ export const ACCOUNT_DELETION_STEPS = [
   'studioWorkspace',
   'shopSettings',
   'appleSubscription',
+  'taxDeadlineReminder',
 ] as const;
 
 export type AccountDeletionStep = (typeof ACCOUNT_DELETION_STEPS)[number];
@@ -49,6 +50,7 @@ export async function deleteAccountData(db: PrismaClient, userId: string, email:
     counts.studioWorkspace = (await tx.studioWorkspace.deleteMany({ where })).count;
     counts.shopSettings = (await tx.shopSettings.deleteMany({ where })).count;
     counts.appleSubscription = (await tx.appleSubscription.deleteMany({ where })).count;
+    counts.taxDeadlineReminder = (await tx.taxDeadlineReminder.deleteMany({ where })).count;
     counts.pendingPlan = (await tx.pendingPlan.deleteMany({ where: { email: email.trim().toLowerCase() } })).count;
     counts.user = (await tx.user.deleteMany({ where: { id: userId } })).count;
     return counts;

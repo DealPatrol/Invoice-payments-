@@ -28,6 +28,8 @@ Publisher: Front Porch Growth. Support: support@invoicejot.com. Website: https:/
 - [U.S. Bank statement to Excel](https://invoicejot.com/convert/us-bank-statement-to-excel)
 - [Invoice payment reminders](https://invoicejot.com/invoice-payment-reminders): Opt-in overdue emails at 3, 7, and 14 days past due. Off on each invoice until you turn them on. Includes a Pay online link when the invoice has one.
 - [Schedule C category lookup](https://invoicejot.com/schedule-c-categories): Type a merchant and see a Schedule C line. Nothing is uploaded.
+- [Quarterly estimated tax calculator](https://invoicejot.com/quarterly-estimated-tax-calculator): Enter net self-employment income, filing status, and state. See an estimated quarterly payment, a set-aside percentage, and the 2026–2027 IRS due dates. Estimates, not tax advice. No account.
+- [Estimated tax deadlines 2027](https://invoicejot.com/estimated-tax-deadlines-2027): IRS quarterly due dates for 2027, plus the January 15, 2027 payment for tax year 2026.
 - [QuickBooks alternative for the self-employed](https://invoicejot.com/quickbooks-alternative-for-self-employed): Sole proprietors and trades. Not affiliated with Intuit. Books does not add a price.
 - [Invoice templates by trade](https://invoicejot.com/templates): Index of trade-specific invoice templates
 - [Compare](https://invoicejot.com/compare): Invoice Jot vs. subscription invoice apps, payment-processor invoicing, accounting suites and spreadsheets

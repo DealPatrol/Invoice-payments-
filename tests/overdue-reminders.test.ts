@@ -14,6 +14,8 @@ import { reminderDelivery } from '@/lib/studio-mail';
 const db = vi.hoisted(() => ({
   invoice: { findMany: vi.fn(), update: vi.fn() },
   reminderLog: { create: vi.fn(), deleteMany: vi.fn() },
+  taxDeadlineReminder: { findMany: vi.fn() },
+  taxDeadlineReminderLog: { create: vi.fn(), deleteMany: vi.fn() },
 }));
 
 vi.mock('@/lib/db', () => ({ prisma: db }));
@@ -89,6 +91,7 @@ describe('GET /api/cron/reminders', () => {
     fetchMock.mockResolvedValue({ ok: true, json: async () => ({ id: 'email_1' }) });
     db.reminderLog.create.mockResolvedValue({ id: 'log_1' });
     db.invoice.update.mockResolvedValue({});
+    db.taxDeadlineReminder.findMany.mockResolvedValue([]);
   });
 
   function call() {

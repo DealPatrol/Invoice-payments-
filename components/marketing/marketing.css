@@ -105,6 +105,7 @@
 .il-site .books label{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--ink-2);margin:10px 0}
 .il-site .books input:not([type="checkbox"]){font:inherit;font-size:16px;padding:10px;border:1px solid var(--rule);border-radius:6px;background:#fff;color:var(--ink);width:100%}
 .il-site .books select.books-cat{font:inherit;font-size:14px;padding:6px 8px;border:1px solid var(--rule);border-radius:6px;background:#fff;color:var(--ink);max-width:240px}
+.il-site .books select{font:inherit;font-size:16px;padding:10px;border:1px solid var(--rule);border-radius:6px;background:#fff;color:var(--ink);width:100%}
 .il-site .books button.btn,.il-site .books label.btn{width:auto}
 .il-site .books-table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
 .il-site .guest-note{margin-top:14px;padding:14px;border:1px solid var(--rule);border-radius:8px;background:var(--paper)}

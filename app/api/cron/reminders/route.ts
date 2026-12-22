@@ -3,6 +3,7 @@ import { appUrl, isDemoMode } from '@/lib/config';
 import { prisma } from '@/lib/db';
 import { daysPastDue, dueReminderOffset, parseReminderOffsets, reminderEmailCopy, reminderScheduleKey } from '@/lib/reminders';
 import { reminderDelivery, sendReminderEmail } from '@/lib/studio-mail';
+import { sendTaxDeadlineReminders } from '@/lib/tax/send-reminders';
 
 function authorize(request: NextRequest): boolean {
   const secret = process.env.CRON_SECRET;
@@ -25,9 +26,13 @@ export async function GET(request: NextRequest) {
   if (isDemoMode()) {
     return NextResponse.json({ sent: 0, skipped: 'demo mode' });
   }
+  const taxReminders = await sendTaxDeadlineReminders().catch((error) => {
+    console.error('[tax-reminders] cron failed', error instanceof Error ? error.message : error);
+    return { sent: 0, inactive: true, due: [] as string[] };
+  });
   const delivery = reminderDelivery();
   if (!delivery.active) {
-    return NextResponse.json({ sent: 0, inactive: true, note: delivery.note });
+    return NextResponse.json({ sent: 0, inactive: true, note: delivery.note, taxReminders });
   }
 
   const now = new Date();
@@ -104,5 +109,5 @@ export async function GET(request: NextRequest) {
     }
   }
 
-  return NextResponse.json({ sent, failed: failures.length, failures, inactive: false });
+  return NextResponse.json({ sent, failed: failures.length, failures, inactive: false, taxReminders });
 }

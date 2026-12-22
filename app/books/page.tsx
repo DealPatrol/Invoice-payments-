@@ -29,7 +29,7 @@ export default function BooksPage() {
         <div className="eyebrow">Free · no account · no bank login</div>
         <h1>Books for self-employed Schedule C</h1>
         <p className="lead">Upload a bank or credit card CSV. Invoice Jot suggests a category for each row, you approve or change it, and a simple profit and loss adds itself up. Built for sole proprietors and tradespeople who do not want a full accounting suite.</p>
-        <p>If the bank gave you a PDF instead of a CSV, <Link href="/bank-statement-converter">convert the statement</Link> to Excel, CSV, QuickBooks, or Xero first. To send a bill, use the <Link href="/free-invoice-generator">free invoice generator</Link>.</p>
+        <p>If the bank gave you a PDF instead of a CSV, <Link href="/bank-statement-converter">convert the statement</Link> to Excel, CSV, QuickBooks, or Xero first. To send a bill, use the <Link href="/free-invoice-generator">free invoice generator</Link>. After you know the year&apos;s net, estimate a payment with the <Link href="/quarterly-estimated-tax-calculator">quarterly estimated tax calculator</Link> or check the <Link href="/schedule-c-categories">Schedule C category lookup</Link>.</p>
         <p className="fine">Books is free in the browser. Other Invoice Jot plans are listed on <Link href="/pricing">pricing</Link> and are unchanged. This page does not add a charge.</p>
         <section style={{ borderTop: 0, paddingTop: 12 }}>
           <BooksApp />

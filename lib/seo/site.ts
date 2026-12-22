@@ -109,6 +109,8 @@ export const FREE_TOOLS = [
   { path: '/bank-statement-converter', name: 'Bank statement converter', blurb: 'Statement PDF to Excel, CSV, QuickBooks or Xero.' },
   { path: '/books', name: 'Books: categorize a CSV', blurb: 'Sort bank transactions into Schedule C lines.' },
   { path: '/schedule-c-categories', name: 'Schedule C category lookup', blurb: 'Type a merchant, see the Schedule C line.' },
+  { path: '/quarterly-estimated-tax-calculator', name: 'Quarterly estimated tax calculator', blurb: 'Estimate a quarterly payment from self-employment income.' },
+  { path: '/estimated-tax-deadlines-2027', name: 'Estimated tax deadlines 2027', blurb: 'April 15, June 15, September 15, and January 15.' },
   { path: '/pricing-engine', name: 'Quote pricing engine', blurb: 'Find the price that wins jobs from your past quotes.' },
   { path: '/invoice-payment-reminders', name: 'Overdue payment reminders', blurb: 'Automatic emails at 3, 7 and 14 days late.' },
 ] as const;

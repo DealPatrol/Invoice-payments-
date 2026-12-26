@@ -36,6 +36,8 @@ model User {
   appleSubscriptions   AppleSubscription[]
   sheetsLinks          SheetsLink[]
   taxDeadlineReminder  TaxDeadlineReminder?
+  timeEntries          TimeEntry[]
+  jobExpenses          JobExpense[]
 }
 
 model Client {
@@ -96,6 +98,8 @@ model Invoice {
   reminderLogs      ReminderLog[]
   convertedFrom     Estimate?      @relation("EstimateConversion")
   changeOrder       ChangeOrder?   @relation("ChangeOrderInvoice")
+  timeEntries       TimeEntry[]
+  jobExpenses       JobExpense[]
 
   @@index([userId])
   @@index([clientId])
@@ -211,6 +215,8 @@ model Job {
   invoices    Invoice[]
   photos      SitePhoto[]
   changeOrders ChangeOrder[]
+  timeEntries TimeEntry[]
+  expenses    JobExpense[]
 
   @@index([userId])
   @@index([clientId])
@@ -434,4 +440,45 @@ model TaxDeadlineReminderLog {
 
   @@unique([userId, dueDate])
   @@index([dueDate])
+}
+
+/// Hours worked on a job. Unbilled entries turn into invoice lines in one tap.
+model TimeEntry {
+  id          String   @id @default(cuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  jobId       String
+  job         Job      @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  description String
+  minutes     Int
+  hourlyRate  Float
+  workDate    DateTime
+  invoiceId   String?
+  invoice     Invoice? @relation(fields: [invoiceId], references: [id], onDelete: SetNull)
+  createdAt   DateTime @default(now())
+
+  @@index([userId])
+  @@index([jobId])
+  @@index([invoiceId])
+}
+
+/// Money spent on a job (materials, dump fees, permits). Billable ones are passed on with an optional markup.
+model JobExpense {
+  id            String   @id @default(cuid())
+  userId        String
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  jobId         String
+  job           Job      @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  description   String
+  amount        Float
+  markupPercent Float    @default(0)
+  billable      Boolean  @default(true)
+  spentOn       DateTime
+  invoiceId     String?
+  invoice       Invoice? @relation(fields: [invoiceId], references: [id], onDelete: SetNull)
+  createdAt     DateTime @default(now())
+
+  @@index([userId])
+  @@index([jobId])
+  @@index([invoiceId])
 }

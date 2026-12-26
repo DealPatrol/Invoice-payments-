@@ -114,7 +114,7 @@ export const LAB_PLANS: LabPlan[] = [
     price: 29,
     blurb: 'Full-time solo shop',
     aiEstimatesPerMonth: null,
-    features: ['Unlimited photo estimates (fair use)', 'Good / Better / Best options', 'Change orders', 'All 8 invoice layouts, priority help'],
+    features: ['Unlimited photo estimates (fair use)', 'Good / Better / Best options', 'Change orders', 'Time & expense billing with markup', 'All 8 invoice layouts, priority help'],
     cta: 'Try Pro free for 14 days',
     featured: true,
     note: 'No card needed to start. Add one before day 15 to keep Pro, or you simply drop to Free.',

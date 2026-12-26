@@ -3,9 +3,10 @@ import { isDemoMode } from './config';
 import { prisma } from './db';
 import { getJob } from './field-service';
 import { fieldDemo } from './field-demo-store';
-import { createInvoice } from './invoice-service';
+import { createInvoice, createInvoiceInTransaction } from './invoice-service';
 import { demoStore } from './demo-store';
-import type { Invoice } from './types';
+import type { CreateInvoiceInput, Invoice } from './types';
+import { resetTimeExpenseDemo, timeExpenseDemo as demo } from './time-expenses-demo';
 import {
   buildBillLines,
   expenseBilledAmount,
@@ -29,17 +30,7 @@ import {
 
 export * from './time-expenses-math';
 
-/* ---------- Demo store (DEMO_MODE previews) ---------- */
-
-const demo = {
-  time: [] as Array<TimeEntryRecord & { userId: string }>,
-  expenses: [] as Array<ExpenseRecord & { userId: string }>,
-};
-
-export function resetTimeExpenseDemo(): void {
-  demo.time = [];
-  demo.expenses = [];
-}
+export { resetTimeExpenseDemo };
 
 /* ---------- Service ---------- */
 
@@ -112,47 +103,78 @@ export async function deleteTimeExpense(userId: string, jobId: string, kind: 'ti
     list.splice(index, 1);
     return true;
   }
-  const where = { id, userId, jobId };
-  const row = kind === 'time' ? await prisma.timeEntry.findFirst({ where }) : await prisma.jobExpense.findFirst({ where });
-  if (!row) return false;
-  if (row.invoiceId) throw new Error('This entry is already on an invoice and cannot be deleted');
-  if (kind === 'time') await prisma.timeEntry.delete({ where: { id } });
-  else await prisma.jobExpense.delete({ where: { id } });
-  return true;
+  // One conditional delete, so an entry that gets billed a moment earlier is never removed.
+  const where = { id, userId, jobId, invoiceId: null };
+  const result = kind === 'time' ? await prisma.timeEntry.deleteMany({ where }) : await prisma.jobExpense.deleteMany({ where });
+  if (result.count === 1) return true;
+  const exists = kind === 'time'
+    ? await prisma.timeEntry.findFirst({ where: { id, userId, jobId }, select: { id: true } })
+    : await prisma.jobExpense.findFirst({ where: { id, userId, jobId }, select: { id: true } });
+  if (exists) throw new Error('This entry is already on an invoice and cannot be deleted');
+  return false;
 }
 
-/** Creates a draft invoice for every unbilled hour and billable expense on the job, then marks them billed. */
-export async function billUnbilled(userId: string, jobId: string, options: { dueInDays?: number; taxRate?: number } = {}): Promise<{ invoice: Invoice; lines: number }> {
-  const job = await assertJob(userId, jobId);
-  const { time, expenses } = await listTimeExpenses(userId, jobId);
-  const items = buildBillLines(time, expenses);
-  if (items.length === 0) throw new Error('Nothing to bill yet: add time or a billable expense first');
+function invoiceInput(job: Awaited<ReturnType<typeof assertJob>>, jobId: string, items: CreateInvoiceInput['items'], options: { dueInDays?: number; taxRate?: number }): CreateInvoiceInput {
   const due = new Date();
   due.setUTCDate(due.getUTCDate() + Math.min(Math.max(Math.round(options.dueInDays ?? 14), 0), 120));
-  const timeIds = time.filter((entry) => !entry.invoiceId).map((entry) => entry.id);
-  const expenseIds = expenses.filter((expense) => expense.billable && !expense.invoiceId).map((expense) => expense.id);
-  const { invoice } = await createInvoice(userId, {
+  const taxRate = Number(options.taxRate ?? 0);
+  return {
     clientId: isDemoMode() ? undefined : job.clientId,
     clientName: job.clientName,
     clientEmail: job.clientEmail,
     country: job.country || 'US',
     currency: job.currency,
     dueDate: due.toISOString().slice(0, 10),
-    taxRate: Math.min(Math.max(options.taxRate ?? 0, 0), 0.5),
+    taxRate: Number.isFinite(taxRate) ? Math.min(Math.max(taxRate, 0), 0.5) : 0,
     notes: `Time and materials for ${job.title}.`,
     items,
     jobId: isDemoMode() ? undefined : jobId,
-  });
+  };
+}
+
+const NOTHING_TO_BILL = 'Nothing to bill yet: add time or a billable expense first';
+
+/**
+ * Creates a draft invoice for every unbilled hour and billable expense on the job and marks them billed.
+ * In Postgres it all runs in one transaction with the job row locked, so two taps (or two devices)
+ * can never bill the same work twice, and a failure leaves nothing half done.
+ */
+export async function billUnbilled(userId: string, jobId: string, options: { dueInDays?: number; taxRate?: number } = {}): Promise<{ invoice: Invoice; lines: number }> {
+  const job = await assertJob(userId, jobId);
+
   if (isDemoMode()) {
+    const { time, expenses } = await listTimeExpenses(userId, jobId);
+    const items = buildBillLines(time, expenses);
+    if (items.length === 0) throw new Error(NOTHING_TO_BILL);
+    const timeIds = time.filter((entry) => !entry.invoiceId).map((entry) => entry.id);
+    const expenseIds = expenses.filter((expense) => expense.billable && !expense.invoiceId).map((expense) => expense.id);
+    const { invoice } = await createInvoice(userId, invoiceInput(job, jobId, items, options));
     for (const row of demo.time) if (timeIds.includes(row.id)) row.invoiceId = invoice.id;
     for (const row of demo.expenses) if (expenseIds.includes(row.id)) row.invoiceId = invoice.id;
     demoStore.attachOrigin(invoice.id, { jobId, jobTitle: job.title });
     fieldDemo.rememberInvoice(userId, jobId, { id: invoice.id, invoiceNumber: invoice.invoiceNumber, status: invoice.status, total: invoice.total });
-  } else {
-    await prisma.$transaction([
-      prisma.timeEntry.updateMany({ where: { id: { in: timeIds }, userId, invoiceId: null }, data: { invoiceId: invoice.id } }),
-      prisma.jobExpense.updateMany({ where: { id: { in: expenseIds }, userId, invoiceId: null }, data: { invoiceId: invoice.id } }),
-    ]);
+    return { invoice, lines: items.length };
   }
-  return { invoice, lines: items.length };
+
+  return prisma.$transaction(async (tx) => {
+    // Waits for any other billing run on this job to finish before reading what is unbilled.
+    await tx.$queryRaw`SELECT "id" FROM "Job" WHERE "id" = ${jobId} AND "userId" = ${userId} FOR UPDATE`;
+    const [timeRows, expenseRows] = await Promise.all([
+      tx.timeEntry.findMany({ where: { userId, jobId, invoiceId: null }, orderBy: { workDate: 'desc' } }),
+      tx.jobExpense.findMany({ where: { userId, jobId, invoiceId: null, billable: true }, orderBy: { spentOn: 'desc' } }),
+    ]);
+    const time = timeRows.map(presentTime);
+    const expenses = expenseRows.map(presentExpense);
+    const items = buildBillLines(time, expenses);
+    if (items.length === 0) throw new Error(NOTHING_TO_BILL);
+    const invoice = await createInvoiceInTransaction(tx, userId, invoiceInput(job, jobId, items, options));
+    const [timeMarked, expenseMarked] = await Promise.all([
+      tx.timeEntry.updateMany({ where: { id: { in: time.map((entry) => entry.id) }, userId, invoiceId: null }, data: { invoiceId: invoice.id } }),
+      tx.jobExpense.updateMany({ where: { id: { in: expenses.map((expense) => expense.id) }, userId, invoiceId: null }, data: { invoiceId: invoice.id } }),
+    ]);
+    if (timeMarked.count !== time.length || expenseMarked.count !== expenses.length) {
+      throw new Error('Some of this work was billed at the same moment. Refresh and try again.');
+    }
+    return { invoice, lines: items.length };
+  });
 }

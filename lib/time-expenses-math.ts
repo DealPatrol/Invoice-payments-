@@ -75,7 +75,8 @@ export function summarize(time: TimeEntryRecord[], expenses: ExpenseRecord[]): T
   const openTime = time.filter((entry) => !entry.invoiceId);
   const openExpenses = expenses.filter((expense) => expense.billable && !expense.invoiceId);
   const unbilledMinutes = openTime.reduce((sum, entry) => sum + entry.minutes, 0);
-  const unbilledTime = round2(openTime.reduce((sum, entry) => sum + entry.amount, 0));
+  // Same grouping as buildBillLines, so the "Bill $X" figure is exactly what the invoice will total.
+  const unbilledTime = round2(laborGroups(openTime).reduce((sum, group) => sum + group.amount, 0));
   const unbilledExpenses = round2(openExpenses.reduce((sum, expense) => sum + expense.billedAmount, 0));
   const expenseCost = round2(expenses.reduce((sum, expense) => sum + expense.amount, 0));
   return { unbilledMinutes, unbilledTime, unbilledExpenses, unbilledTotal: round2(unbilledTime + unbilledExpenses), expenseCost };
@@ -94,23 +95,41 @@ export function formatHours(minutes: number): string {
  */
 export function buildBillLines(time: TimeEntryRecord[], expenses: ExpenseRecord[]): LineItem[] {
   const lines: LineItem[] = [];
-  const byRate = new Map<number, TimeEntryRecord[]>();
-  for (const entry of time.filter((item) => !item.invoiceId)) {
-    byRate.set(entry.hourlyRate, [...(byRate.get(entry.hourlyRate) ?? []), entry]);
-  }
-  for (const [rate, entries] of [...byRate.entries()].sort((a, b) => b[0] - a[0])) {
-    const minutes = entries.reduce((sum, entry) => sum + entry.minutes, 0);
-    const notes = [...new Set(entries.map((entry) => entry.description.trim()).filter(Boolean))].slice(0, 4).join('; ');
+  for (const group of laborGroups(time.filter((item) => !item.invoiceId))) {
+    const notes = [...new Set(group.entries.map((entry) => entry.description.trim()).filter(Boolean))].slice(0, 4).join('; ');
+    const hours = round2(group.minutes / 60);
+    // Hours as the quantity only when that multiplies out to the exact labor total. Otherwise
+    // (20 minutes is 0.333... hours) bill one line at the exact amount so the invoice never drifts by a cent.
+    const exact = Math.abs(hours * group.rate - group.amount) < 0.000001;
     lines.push({
-      description: `Labor, ${formatHours(minutes)}${notes ? ` (${notes})` : ''}`,
-      quantity: round2(minutes / 60),
-      unitRate: rate,
+      description: `Labor, ${formatHours(group.minutes)}${exact ? '' : ` at ${group.rate}/h`}${notes ? ` (${notes})` : ''}`,
+      quantity: exact ? hours : 1,
+      unitRate: exact ? group.rate : group.amount,
     });
   }
   for (const expense of expenses.filter((item) => item.billable && !item.invoiceId)) {
     lines.push({ description: expense.description, quantity: 1, unitRate: expense.billedAmount });
   }
   return lines;
+}
+
+interface LaborGroup {
+  rate: number;
+  minutes: number;
+  amount: number;
+  entries: TimeEntryRecord[];
+}
+
+/** Unbilled time grouped by hourly rate, highest rate first, each group priced once on its total minutes. */
+function laborGroups(time: TimeEntryRecord[]): LaborGroup[] {
+  const byRate = new Map<number, TimeEntryRecord[]>();
+  for (const entry of time) byRate.set(entry.hourlyRate, [...(byRate.get(entry.hourlyRate) ?? []), entry]);
+  return [...byRate.entries()]
+    .sort((a, b) => b[0] - a[0])
+    .map(([rate, entries]) => {
+      const minutes = entries.reduce((sum, entry) => sum + entry.minutes, 0);
+      return { rate, minutes, amount: timeAmount(minutes, rate), entries };
+    });
 }
 
 export function validateTimeEntry(input: Partial<NewTimeEntry>): NewTimeEntry {

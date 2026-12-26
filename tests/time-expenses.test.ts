@@ -44,6 +44,16 @@ describe('time and expense billing', () => {
     ]);
   });
 
+  it('keeps the invoice total equal to the Bill button when hours do not divide evenly', () => {
+    const time = [t('a', 20, 75), t('b', 10, 75, { description: 'Cleanup' })];
+    const lines = buildBillLines(time, []);
+    expect(lines).toEqual([{ description: 'Labor, 30m (Framing; Cleanup)', quantity: 0.5, unitRate: 75 }]);
+    const odd = buildBillLines([t('a', 20, 75)], []);
+    expect(odd).toEqual([{ description: 'Labor, 20m at 75/h (Framing)', quantity: 1, unitRate: 25 }]);
+    const invoiceTotal = odd.reduce((sum, line) => sum + line.quantity * line.unitRate, 0);
+    expect(invoiceTotal).toBe(summarize([t('a', 20, 75)], []).unbilledTotal);
+  });
+
   it('rejects bad input with plain messages', () => {
     expect(() => validateTimeEntry({ minutes: 0, hourlyRate: 50 })).toThrow(/1 minute/);
     expect(() => validateTimeEntry({ minutes: 30, hourlyRate: -1 })).toThrow(/hourly rate/);

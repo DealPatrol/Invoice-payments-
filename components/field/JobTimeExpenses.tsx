@@ -11,6 +11,7 @@ import { money } from './ui';
 const input = 'w-full rounded-[10px] border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-sm text-[var(--text)]';
 const RATE_KEY = 'ij.hourlyRate';
 const TIMER_KEY = (jobId: string) => `ij.timer.${jobId}`;
+const TAX_KEY = 'ij.taxPercent';
 
 /** Time clock, expense log and "bill unbilled" for one job (Pro). */
 export function JobTimeExpenses({ jobId, currency, onBilled }: { jobId: string; currency: string; onBilled?: () => void }) {
@@ -23,6 +24,7 @@ export function JobTimeExpenses({ jobId, currency, onBilled }: { jobId: string; 
   const [now, setNow] = useState(0);
   const [time, setTime] = useState({ description: '', hours: '', minutes: '', hourlyRate: '' });
   const [expense, setExpense] = useState({ description: '', amount: '', markupPercent: '15', billable: true });
+  const [taxPercent, setTaxPercent] = useState('');
 
   const load = useCallback(async () => {
     const response = await fetch(`/api/jobs/${jobId}/time-expenses`);
@@ -41,6 +43,8 @@ export function JobTimeExpenses({ jobId, currency, onBilled }: { jobId: string; 
         else setData(body);
         const savedRate = window.localStorage.getItem(RATE_KEY);
         if (savedRate) setTime((t) => ({ ...t, hourlyRate: savedRate }));
+        const savedTax = window.localStorage.getItem(TAX_KEY);
+        if (savedTax) setTaxPercent(savedTax);
         const savedTimer = window.localStorage.getItem(TIMER_KEY(jobId));
         if (savedTimer) { setTimerStart(Number(savedTimer)); setNow(Date.now()); }
       })
@@ -70,22 +74,25 @@ export function JobTimeExpenses({ jobId, currency, onBilled }: { jobId: string; 
     }
   }
 
-  async function saveTime(minutes: number, description: string) {
+  async function saveTime(minutes: number, description: string): Promise<boolean> {
     const rate = Number(time.hourlyRate);
     window.localStorage.setItem(RATE_KEY, time.hourlyRate);
     const ok = await post(`/api/jobs/${jobId}/time-expenses`, { kind: 'time', description, minutes, hourlyRate: rate });
-    if (ok) {
-      setTime((t) => ({ ...t, description: '', hours: '', minutes: '' }));
-      await load();
-    }
+    if (!ok) return false;
+    setTime((t) => ({ ...t, description: '', hours: '', minutes: '' }));
+    await load();
+    return true;
   }
 
   function toggleTimer() {
     if (timerStart) {
       const minutes = Math.max(1, Math.round((Date.now() - timerStart) / 60000));
-      window.localStorage.removeItem(TIMER_KEY(jobId));
-      setTimerStart(null);
-      void saveTime(minutes, time.description || 'On site');
+      // The timer keeps running until the time is saved, so a failed save never loses the hours.
+      void saveTime(minutes, time.description || 'On site').then((saved) => {
+        if (!saved) return;
+        window.localStorage.removeItem(TIMER_KEY(jobId));
+        setTimerStart(null);
+      });
     } else {
       const start = Date.now();
       window.localStorage.setItem(TIMER_KEY(jobId), String(start));
@@ -112,7 +119,9 @@ export function JobTimeExpenses({ jobId, currency, onBilled }: { jobId: string; 
   }
 
   async function bill() {
-    const body = await post(`/api/jobs/${jobId}/bill`, { dueInDays: 14 });
+    const percent = Number(taxPercent || 0);
+    window.localStorage.setItem(TAX_KEY, taxPercent);
+    const body = await post(`/api/jobs/${jobId}/bill`, { dueInDays: 14, taxRate: Number.isFinite(percent) ? percent / 100 : 0 });
     const invoice = body?.invoice as { id: string; invoiceNumber: string } | undefined;
     if (invoice) {
       setNotice({ text: `Draft ${invoice.invoiceNumber} is ready. Review it and send the pay link.`, href: `/invoices/${invoice.id}` });
@@ -131,7 +140,15 @@ export function JobTimeExpenses({ jobId, currency, onBilled }: { jobId: string; 
     <Panel
       title="Time & expenses"
       actions={summary && summary.unbilledTotal > 0 ? (
-        <button type="button" disabled={busy} onClick={bill} className={btnPrimary}>Bill {money(currency, summary.unbilledTotal)}</button>
+        <span className="flex items-center gap-2">
+          <label className="flex items-center gap-1 text-xs text-slate-500">
+            Tax
+            <input type="number" min="0" max="50" step="0.01" inputMode="decimal" value={taxPercent} placeholder="0"
+              onChange={(e) => setTaxPercent(e.target.value)} className="w-16 rounded-md border border-slate-300 px-2 py-1 text-sm" aria-label="Tax percent" />
+            %
+          </label>
+          <button type="button" disabled={busy} onClick={bill} className={btnPrimary}>Bill {money(currency, summary.unbilledTotal)}</button>
+        </span>
       ) : undefined}
     >
       {summary && (

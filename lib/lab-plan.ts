@@ -83,12 +83,13 @@ export function upgradeHref(plan: 'solo' | 'pro', user: { id: string; email?: st
 
 /* ---------- Pro-only features (must match what /pricing lists only under Pro) ---------- */
 
-export type ProFeature = 'options' | 'changeOrders' | 'layouts';
+export type ProFeature = 'options' | 'changeOrders' | 'layouts' | 'timeExpenses';
 
 export const PRO_FEATURES: Record<ProFeature, { name: string; blurb: string }> = {
   options: { name: 'Good / Better / Best options', blurb: 'Let your client pick between three versions of the job on one estimate.' },
   changeOrders: { name: 'Change orders', blurb: 'Price scope changes after approval and get them signed off.' },
   layouts: { name: 'All 8 invoice layouts', blurb: 'Free and Solo include Modern, Classic Ledger and Bold Trade Header.' },
+  timeExpenses: { name: 'Time & expense billing', blurb: 'Clock hours and log materials on a job, then turn everything unbilled into one invoice with your markup.' },
 };
 
 /** Invoice layouts on every plan; the rest are Pro. */

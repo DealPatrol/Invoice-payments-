@@ -6,11 +6,19 @@ import { ArrowLeft, Camera, MapPin } from 'lucide-react';
 import { btnGhost, btnPrimary, LinkButton, Page, PageHeader, Panel, SkeletonRows, StatusPill } from '@/components/ui/kit';
 import { statusLabel } from '@/lib/estimate-domain';
 import { JOB_STATUSES, type JobRecord, type JobStatus } from '@/lib/field-types';
+import { JobTimeExpenses } from './JobTimeExpenses';
 import { money } from './ui';
 
 export function JobDetail({ id }: { id: string }) {
   const [job, setJob] = useState<JobRecord | null>(null);
   const [error, setError] = useState('');
+
+  function reload() {
+    fetch(`/api/jobs/${id}`)
+      .then((response) => response.json())
+      .then((data) => { if (data.job) setJob(data.job); })
+      .catch(() => undefined);
+  }
 
   useEffect(() => {
     fetch(`/api/jobs/${id}`)
@@ -71,8 +79,9 @@ export function JobDetail({ id }: { id: string }) {
               </ul>
             )}
           </Panel>
+          <JobTimeExpenses jobId={job.id} currency={job.currency} onBilled={reload} />
           <Panel title="Invoices" flush>
-            {job.invoices.length === 0 ? <p className="p-5 text-sm text-[var(--text-muted)]">Invoices appear here after an approved estimate is converted.</p> : (
+            {job.invoices.length === 0 ? <p className="p-5 text-sm text-[var(--text-muted)]">Invoices appear here after an approved estimate is converted, or when you bill time and expenses.</p> : (
               <ul className="divide-y divide-[var(--border)]">
                 {job.invoices.map((invoice) => (
                   <li key={invoice.id}>

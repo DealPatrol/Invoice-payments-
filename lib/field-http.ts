@@ -16,7 +16,7 @@ export function jsonError(error: unknown, fallback: string) {
   const message = error instanceof Error ? error.message : fallback;
   const notFound = /not found/i.test(message);
   const conflict = /cannot|already|approve|before|instead|different client|declined/i.test(message);
-  const badRequest = /too large|add a photo|choose a client|give the job|name the change|quantity|unit price|description|valid date|photos must|attach up to/i.test(message);
+  const badRequest = /too large|add a photo|choose a client|give the job|name the change|quantity|unit price|description|valid date|photos must|attach up to|^enter |nothing to bill/i.test(message);
   const status = notFound ? 404 : badRequest ? 400 : conflict ? 409 : 500;
   return NextResponse.json({ error: message }, { status });
 }

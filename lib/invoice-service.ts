@@ -1,9 +1,11 @@
 import { nanoid } from 'nanoid';
+import type { Prisma } from '@prisma/client';
 import { isDemoMode } from './config';
 import { prisma } from './db';
 import { demoStore } from './demo-store';
 import { assertCanConvert, isChangeOrderStatus, isEstimateStatus, transitionChangeOrder } from './estimate-domain';
 import { formatReminderOffsets } from './reminders';
+import { releaseDemoBilledWork } from './time-expenses-demo';
 import type { CreateInvoiceInput, DashboardStats, Invoice, InvoiceStatus } from './types';
 
 type PrismaInvoice = {
@@ -140,7 +142,18 @@ export async function createInvoice(
   input: CreateInvoiceInput
 ): Promise<{ invoice: Invoice; mode: DataMode }> {
   if (isDemoMode()) return { invoice: demoStore.create(input), mode: 'demo' };
+  const invoice = await prisma.$transaction((tx) => createInvoiceRow(tx, userId, input));
+  return { invoice: toInvoice(invoice), mode: 'postgres' };
+}
 
+type Tx = Prisma.TransactionClient;
+
+/** Creates the invoice inside a caller's transaction, so other writes can commit or roll back with it. */
+export async function createInvoiceInTransaction(tx: Tx, userId: string, input: CreateInvoiceInput): Promise<Invoice> {
+  return toInvoice(await createInvoiceRow(tx, userId, input));
+}
+
+async function createInvoiceRow(tx: Tx, userId: string, input: CreateInvoiceInput) {
   const subtotal = input.items.reduce(
     (sum, item) => sum + item.quantity * item.unitRate,
     0
@@ -148,7 +161,7 @@ export async function createInvoice(
   const tax = subtotal * input.taxRate;
   const email = clientEmail(input);
 
-  const invoice = await prisma.$transaction(async (tx) => {
+  {
     const client = input.clientId
       ? await tx.client.findFirst({ where: { id: input.clientId, userId } })
       : await tx.client.upsert({
@@ -231,9 +244,7 @@ export async function createInvoice(
       });
     }
     return invoice;
-  });
-
-  return { invoice: toInvoice(invoice), mode: 'postgres' };
+  }
 }
 
 export async function updateInvoiceStatus(
@@ -272,9 +283,37 @@ export async function updateInvoiceReminders(
 }
 
 export async function deleteInvoice(userId: string, id: string): Promise<boolean> {
-  if (isDemoMode()) return demoStore.delete(id);
-  const result = await prisma.invoice.deleteMany({ where: { id, userId } });
-  return result.count === 1;
+  if (isDemoMode()) {
+    const removed = demoStore.delete(id);
+    if (removed) releaseDemoBilledWork(id);
+    return removed;
+  }
+  return prisma.$transaction(async (tx) => {
+    const invoice = await tx.invoice.findFirst({ where: { id, userId }, select: { id: true, status: true } });
+    if (!invoice) return false;
+    const [time, expenses] = await Promise.all([
+      tx.timeEntry.count({ where: { invoiceId: id, userId } }),
+      tx.jobExpense.count({ where: { invoiceId: id, userId } }),
+    ]);
+    if (time + expenses > 0) {
+      // A draft that billed time or expenses can be deleted, which puts that work back on the job to bill again.
+      // A sent or paid one keeps its billed work, so the same hours are never charged twice.
+      if (invoice.status !== 'draft') {
+        throw new InvoiceDeleteBlockedError('This invoice billed time or expenses and has already gone out, so it cannot be deleted. Mark it void or cancelled instead.');
+      }
+      await tx.timeEntry.updateMany({ where: { invoiceId: id, userId }, data: { invoiceId: null } });
+      await tx.jobExpense.updateMany({ where: { invoiceId: id, userId }, data: { invoiceId: null } });
+    }
+    const result = await tx.invoice.deleteMany({ where: { id, userId } });
+    return result.count === 1;
+  });
+}
+
+export class InvoiceDeleteBlockedError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = 'InvoiceDeleteBlockedError';
+  }
 }
 
 export async function getDashboardStats(

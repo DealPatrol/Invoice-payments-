@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
-import { deleteInvoice, getInvoice, updateInvoiceReminders, updateInvoiceStatus } from '@/lib/invoice-service';
+import { deleteInvoice, getInvoice, InvoiceDeleteBlockedError, updateInvoiceReminders, updateInvoiceStatus } from '@/lib/invoice-service';
 import { getTenantId, UnauthorizedError } from '@/lib/tenant';
 
 const patchSchema = z.object({
@@ -72,6 +72,9 @@ export async function DELETE(_request: NextRequest, props: { params: Promise<{ i
   } catch (error) {
     if (error instanceof UnauthorizedError) {
       return NextResponse.json({ error: error.message }, { status: 401 });
+    }
+    if (error instanceof InvoiceDeleteBlockedError) {
+      return NextResponse.json({ error: error.message }, { status: 409 });
     }
     const message = error instanceof Error ? error.message : 'Failed to delete invoice';
     return NextResponse.json({ error: message }, { status: 500 });
